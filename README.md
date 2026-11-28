@@ -28,6 +28,19 @@ Open `proto3d2.html` in a browser — it works from `file://`.
 - Division of roles: keifu is the *grammar* of lineage (the data model); three.js is just the drawing material for the viewing layer. The 2D reading layer is keifu itself — the two are siblings, not rivals.
 - This repository is private by decision (2026-11-28). It is storage for experiments; anything that proves itself here may graduate later.
 
+## Before going public (memo)
+
+A checklist to work through before this repository is made public — written while everything is still small:
+
+- [ ] Add badges to this README (license, latest release; a CI badge once CI exists; an npm badge only if this ever ships as a package)
+- [ ] Set up CI (at minimum a smoke check that `proto3d2.html` loads and renders)
+- [ ] If Pages is enabled, give the site an entry point (`proto3d2.html` is not `index.html`) and wire up `favicon.svg` / the logos
+- [ ] Repay the first accessibility debt: keyboard node selection (see `ACCESSIBILITY.md`)
+- [ ] Add a screenshot or GIF of the 3D views to this README
+- [ ] Re-check the three.js version and its license notice; decide self-hosting vs CDN for any public page
+- [ ] Run the pre-publication scrub: no stray names, paths or private data anywhere (the same discipline as chat-map)
+- [ ] Decide the graduation path: stay a demo, become a keifu add-on, or fold into keifu's docs examples
+
 ## License
 
 MIT (see `LICENSE`). three.js is MIT-licensed by its authors.
