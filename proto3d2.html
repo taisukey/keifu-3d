@@ -28,6 +28,11 @@
     <button id="btnLin" aria-pressed="false">系譜（Z＝時間）</button>
     <button id="btnSpin" aria-pressed="true">回転 ON</button>
   </div>
+  <div class="row" id="playRow" style="display:none; align-items:center">
+    <button id="btnPlay" aria-pressed="false">▶ 再生</button>
+    <input id="daySlider" type="range" min="0" max="2" step="1" value="2" style="flex:1; min-width:160px; accent-color:#ffff00">
+    <span id="dayLabel"></span>
+  </div>
   <div id="scene"></div>
   <div id="info">読み込み中…</div>
   <div class="dim">ドラッグで回転／ホイールで拡大・縮小／ノードをクリックするとカメラが寄って詳細が出る。</div>
@@ -112,39 +117,49 @@ function labelSprite(text, accent) {
 var world = null; /* {group, hits:[], pos:{id:Vector3}} */
 function clearWorld() {
   if (world) { scene.remove(world.group); }
-  world = {group: new THREE.Group(), hits: [], pos: {}};
+  world = {group: new THREE.Group(), hits: [], pos: {}, timed: [], maxDay: 0, dayOf: {}};
   scene.add(world.group);
 }
 function addNodeVisual(n, p) {
   var g = new THREE.Group(); g.position.copy(p);
+  var mats = [];
   if (n.img) {
     var tex = new THREE.TextureLoader().load(n.img);
     tex.colorSpace = THREE.SRGBColorSpace;
     var spr = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true}));
     spr.scale.set(44, 33, 1);
+    mats.push(spr.material);
     g.add(spr);
   } else {
     var sph = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 18),
-      new THREE.MeshLambertMaterial({color: GROUP_COLOR[n.group] || 0xaab4c8}));
+      new THREE.MeshLambertMaterial({color: GROUP_COLOR[n.group] || 0xaab4c8, transparent: true}));
+    mats.push(sph.material);
     g.add(sph);
   }
-  var lab = labelSprite(n.label); lab.position.set(0, n.img ? -23 : -19, 0); g.add(lab);
+  var lab = labelSprite(n.label); lab.position.set(0, n.img ? -23 : -19, 0); mats.push(lab.material); g.add(lab);
   var hit = new THREE.Mesh(new THREE.SphereGeometry(23, 8, 8),
     new THREE.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false}));
   hit.userData.node = n; hit.position.copy(p);
   world.group.add(g); world.group.add(hit); world.hits.push(hit);
   world.pos[n.id] = p;
+  var nday = n.day || 0;
+  world.timed.push({day: nday, plane: false, mats: mats.map(function(m) { return {m: m, base: m.opacity}; })});
+  if (nday > world.maxDay) world.maxDay = nday;
 }
 function addEdge(a, b, derive) {
   var pa = world.pos[a], pb = world.pos[b];
   if (!pa || !pb) return;
   var geo = new THREE.BufferGeometry().setFromPoints([pa, pb]);
+  var line;
   if (derive) {
     var m = new THREE.LineDashedMaterial({color: 0xd8b25c, dashSize: 6, gapSize: 4, transparent: true, opacity: 0.9});
-    var line = new THREE.Line(geo, m); line.computeLineDistances(); world.group.add(line);
+    line = new THREE.Line(geo, m); line.computeLineDistances();
   } else {
-    world.group.add(new THREE.Line(geo, new THREE.LineBasicMaterial({color: 0x7787a8, transparent: true, opacity: 0.6})));
+    line = new THREE.Line(geo, new THREE.LineBasicMaterial({color: 0x7787a8, transparent: true, opacity: 0.6}));
   }
+  world.group.add(line);
+  var eday = Math.max(world.dayOf[a] || 0, world.dayOf[b] || 0);
+  world.timed.push({day: eday, plane: false, mats: [{m: line.material, base: line.material.opacity}]});
 }
 function layoutBOM(data) {
   var kids = {}, byId = {};
@@ -174,6 +189,7 @@ function layoutLineage(data) {
     var plane = new THREE.Mesh(new THREE.PlaneGeometry(430, 130),
       new THREE.MeshBasicMaterial({color: 0x2a3c5f, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false}));
     plane.position.set(0, 0, z); world.group.add(plane);
+    world.timed.push({day: +d, plane: true, mats: [{m: plane.material, base: 0.16}]});
     var lab = labelSprite("day " + d + (data.dates && data.dates[d] ? " · " + data.dates[d] : ""), "#ffd97f");
     lab.position.set(-215, 58, z); world.group.add(lab);
   });
@@ -181,6 +197,7 @@ function layoutLineage(data) {
 }
 function build(data, mode) {
   clearWorld();
+  data.nodes.forEach(function(n) { world.dayOf[n.id] = n.day || 0; });
   var pos = mode === "lin" ? layoutLineage(data) : layoutBOM(data);
   data.nodes.forEach(function(n) { if (pos[n.id]) addNodeVisual(n, pos[n.id]); });
   data.edges.forEach(function(e) { addEdge(e.from, e.to, e.type === "derive"); });
@@ -227,14 +244,46 @@ el.addEventListener("wheel", function(ev) {
 var btnBom = document.getElementById("btnBom"), btnLin = document.getElementById("btnLin"), btnSpin = document.getElementById("btnSpin");
 function setMode(mode) {
   btnBom.setAttribute("aria-pressed", mode === "bom"); btnLin.setAttribute("aria-pressed", mode === "lin");
-  if (mode === "bom") { build(BOM, "bom"); rig.radius = 380; rig.theta = 0.5; rig.phi = 1.15; info.textContent = "BOM：写真のある部品はタイル、無い部品は点。クリックで寄れる。"; }
-  else { build(LINEAGE, "lin"); rig.radius = 460; rig.theta = 0.85; rig.phi = 1.0; info.textContent = "系譜：手前→奥が時間（day 0→2）。層の板が同じ日の面。"; }
+  if (mode === "bom") { build(BOM, "bom"); stopPlay3(); playRow.style.display = "none"; rig.radius = 380; rig.theta = 0.5; rig.phi = 1.15; info.textContent = "BOM：写真のある部品はタイル、無い部品は点。クリックで寄れる。"; }
+  else { build(LINEAGE, "lin"); playRow.style.display = ""; daySlider.max = world.maxDay; applyDay(world.maxDay); rig.radius = 460; rig.theta = 0.85; rig.phi = 1.0; info.textContent = "系譜：手前→奥が時間（day 0→2）。▶ 再生で古い日→新しい日が順に灯る。スライダーでも動かせる。"; }
 }
 btnBom.addEventListener("click", function() { setMode("bom"); });
 btnLin.addEventListener("click", function() { setMode("lin"); });
 btnSpin.addEventListener("click", function() {
   spin = !spin; btnSpin.setAttribute("aria-pressed", spin); btnSpin.textContent = spin ? "回転 ON" : "回転 OFF";
 });
+
+var playRow = document.getElementById("playRow"), btnPlay = document.getElementById("btnPlay"),
+    daySlider = document.getElementById("daySlider"), dayLabel = document.getElementById("dayLabel");
+var curDay = 0, playTimer = null;
+var RM3 = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function applyDay(d) {
+  curDay = d;
+  if (world) world.timed.forEach(function(t) {
+    t.mats.forEach(function(e) {
+      e.m.opacity = t.plane ? (t.day < d ? 0.10 : t.day === d ? 0.30 : 0.04) : e.base * (t.day <= d ? 1 : 0.07);
+    });
+  });
+  daySlider.value = d;
+  dayLabel.textContent = "day " + d + (LINEAGE.dates && LINEAGE.dates[d] ? " · " + LINEAGE.dates[d] : "");
+  window.__curDay = d;
+}
+function stopPlay3() {
+  if (playTimer) { clearInterval(playTimer); playTimer = null; }
+  btnPlay.setAttribute("aria-pressed", "false"); btnPlay.textContent = "▶ 再生";
+}
+btnPlay.addEventListener("click", function() {
+  if (playTimer) { stopPlay3(); return; }
+  if (!world) return;
+  if (RM3) { applyDay(world.maxDay); return; }
+  if (curDay >= world.maxDay) applyDay(0);
+  btnPlay.setAttribute("aria-pressed", "true"); btnPlay.textContent = "■ 停止";
+  playTimer = setInterval(function() {
+    if (curDay >= world.maxDay) { stopPlay3(); return; }
+    applyDay(curDay + 1);
+  }, 1000);
+});
+daySlider.addEventListener("input", function() { stopPlay3(); applyDay(parseInt(daySlider.value, 10)); });
 
 function frame() {
   requestAnimationFrame(frame);
