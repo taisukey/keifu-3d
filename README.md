@@ -1,18 +1,33 @@
-# keifu-3d（試作の保管庫）
+<b>English</b> · [日本語](README.ja.md)
 
-keifu 形式データの「眺める層」3D 試作。公開済み keifu（依存ゼロ・単一ファイル）とは**別管理**にするための保管フォルダ（2026-11-28 設置）。まだ repo 化・公開はしていない。
+# keifu-3d — a viewing layer for lineage data (prototype storage)
 
-## 構成
-- `proto3d2.html` — 本体。Vanilla three.js 単体＋自作の接続コード（約250行）。keifu.js は読み込まない。データは keifu 形式（nodes/edges/day/group）をそのまま食う
-- `libs/three.min.js` — three.js r158（MIT、651,651 B）
+3D prototypes that render [keifu](https://github.com/taisukey/keifu)-format data as a *viewing layer*. Kept in a separate, private repository on purpose: the published keifu library is dependency-zero and single-file, and these experiments (which use three.js) must not blur that line.
 
-## 試作の中身
-- BOM：写真タイルの木（決定式レイアウト、物理演算なし）
-- 系譜：Z 軸＝時間の層。ノードの Z は day から固定値で決まる（実測 −78／0／+78）
-- ドラッグ回転／ホイール拡大／クリックでカメラ移動／自動回転
-- 開き方：このフォルダの `proto3d2.html` をブラウザで開く（file:// で動く）
+## Contents
 
-## 経緯メモ
-- 3d-force-graph（three-render-objects）が UMD／ESM 両構成で描画を開始せず真っ暗になる事象を確認し、不採用。three.js 単体は同環境で正常
-- 2026-11-28、taisukey の M1／Brave 実機で動作確認済み
-- 役割分担：keifu＝系譜の文法（データ）、three.js＝眺める層の画材。2D の読む層（keifu 本体）とは兄弟
+- `proto3d2.html` — the prototype. Vanilla three.js plus a few hundred lines of hand-written glue code. It does **not** load keifu.js; it consumes keifu-format data (`nodes` / `edges` / `day` / `group`) directly.
+- `libs/three.min.js` — three.js r158 (MIT).
+
+## What it does
+
+- **BOM view** — a photo-tile tree of parts (deterministic layout, no physics).
+- **Lineage view** — the Z axis is time: each node sits on the layer of its `day`, at a Z fixed by that day.
+- **Time playback** — a play button and a day slider; nodes from the future fade to ghosts. With reduced motion, playback jumps straight to the latest day.
+- **Time-axis explode** — the day layers spread along Z (×1.0–2.6) while the lineage edges stretch to follow; the layer planes fade as the spacing itself starts to show the time. An exploded view whose axis is time, not assembly.
+- **Bloodline lens** — click a node and its ancestors tint warm (orange), its descendants cool (blue), and everything off the bloodline sinks to a ghost. Click empty space to clear.
+- **Bird's-eye preset** — one button glides the camera to a top-down view (auto-rotate stops); press again to return to the oblique view.
+- Drag to rotate, wheel to zoom, click a node to glide the camera to it, auto-rotate on by default.
+
+Open `proto3d2.html` in a browser — it works from `file://`.
+
+## Notes
+
+- 3d-force-graph (three-render-objects) never started rendering in our environment — blank screen in both UMD and ESM setups — so it was not adopted. Plain three.js rendered fine in the same environment.
+- Verified working on the author's M1 Mac / Brave on 2026-11-28.
+- Division of roles: keifu is the *grammar* of lineage (the data model); three.js is just the drawing material for the viewing layer. The 2D reading layer is keifu itself — the two are siblings, not rivals.
+- This repository is private by decision (2026-11-28). It is storage for experiments; anything that proves itself here may graduate later.
+
+## License
+
+MIT (see `LICENSE`). three.js is MIT-licensed by its authors.
