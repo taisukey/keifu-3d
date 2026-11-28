@@ -31,14 +31,14 @@
   </div>
   <div class="row" id="playRow" style="display:none; align-items:center">
     <button id="btnPlay" aria-pressed="false">▶ 再生</button>
-    <input id="daySlider" type="range" min="0" max="2" step="1" value="2" style="flex:1; min-width:160px; accent-color:#ffff00">
+    <input id="daySlider" type="range" min="0" max="2" step="1" value="2" aria-label="表示する day" style="flex:1; min-width:160px; accent-color:#ffff00">
     <span id="dayLabel"></span>
     <button id="btnExplode" aria-pressed="false">展開</button>
-    <input id="exSlider" type="range" min="1" max="2.6" step="0.01" value="1" style="flex:1; min-width:120px; accent-color:#ffff00">
+    <input id="exSlider" type="range" min="1" max="2.6" step="0.01" value="1" aria-label="時間軸の展開率" style="flex:1; min-width:120px; accent-color:#ffff00">
     <span id="exLabel">展開 ×1.0</span>
   </div>
   <div id="scene"></div>
-  <div id="info">読み込み中…</div>
+  <div id="info" aria-live="polite">読み込み中…</div>
   <div class="dim">ドラッグで回転／ホイールで拡大・縮小／ノードをクリックするとカメラが寄って詳細が出る。</div>
 </div>
 <script src="./libs/three.min.js"></script>
@@ -267,8 +267,8 @@ el.addEventListener("wheel", function(ev) {
 var btnBom = document.getElementById("btnBom"), btnLin = document.getElementById("btnLin"), btnSpin = document.getElementById("btnSpin");
 function setMode(mode) {
   btnBom.setAttribute("aria-pressed", mode === "bom"); btnLin.setAttribute("aria-pressed", mode === "lin");
-  if (mode === "bom") { build(BOM, "bom"); stopPlay3(); playRow.style.display = "none"; bird = false; btnBird.setAttribute("aria-pressed", "false"); rig.phiG = null; rig.radius = 380; rig.theta = 0.5; rig.phi = 1.15; info.textContent = "BOM：写真のある部品はタイル、無い部品は点。クリックで寄れる。"; }
-  else { build(LINEAGE, "lin"); playRow.style.display = ""; daySlider.max = world.maxDay; explodeK = explodeTarget = 1; exSlider.value = 1; exShow(); setLens(null); applyDay(world.maxDay); bird = false; btnBird.setAttribute("aria-pressed", "false"); rig.phiG = null; rig.radius = 460; rig.theta = 0.85; rig.phi = 1.0; info.textContent = "系譜：手前→奥が時間（day 0→2）。▶ 再生で古い日→新しい日が順に灯る。スライダーでも動かせる。"; }
+  if (mode === "bom") { build(BOM, "bom"); stopPlay3(); playRow.style.display = "none"; bird = false; btnBird.setAttribute("aria-pressed", "false"); rig.phiG = null; rig.radius = 380; rig.theta = 0.5; rig.phi = 1.15; info.textContent = "BOM：写真のある部品はタイル、無い部品は点。クリックで寄れる。"; renderer.domElement.setAttribute("role", "img"); renderer.domElement.setAttribute("aria-label", "BOM の 3D 表示：写真タイル付きの部品ツリー"); }
+  else { build(LINEAGE, "lin"); playRow.style.display = ""; daySlider.max = world.maxDay; explodeK = explodeTarget = 1; exSlider.value = 1; exShow(); setLens(null); applyDay(world.maxDay); bird = false; btnBird.setAttribute("aria-pressed", "false"); rig.phiG = null; rig.radius = 460; rig.theta = 0.85; rig.phi = 1.0; info.textContent = "系譜：手前→奥が時間（day 0→2）。▶ 再生で古い日→新しい日が順に灯る。スライダーでも動かせる。"; renderer.domElement.setAttribute("role", "img"); renderer.domElement.setAttribute("aria-label", "系譜の 3D 表示：時間の層に並んだ版の系譜"); }
 }
 btnBom.addEventListener("click", function() { setMode("bom"); });
 btnLin.addEventListener("click", function() { setMode("lin"); });
@@ -280,6 +280,7 @@ var playRow = document.getElementById("playRow"), btnPlay = document.getElementB
     daySlider = document.getElementById("daySlider"), dayLabel = document.getElementById("dayLabel");
 var curDay = 0, playTimer = null;
 var RM3 = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (RM3 && spin) btnSpin.click();
 var planeFade = 1;
 function refreshOpacity() {
   if (!world) return;
@@ -369,12 +370,15 @@ function frame() {
   requestAnimationFrame(frame);
   if (spin && !drag) rig.theta += 0.0016;
   if (rig.phiG != null) {
-    rig.phi += (rig.phiG - rig.phi) * 0.08;
-    rig.radius += (rig.radG - rig.radius) * 0.08;
-    if (Math.abs(rig.phiG - rig.phi) < 0.005) rig.phiG = null;
+    if (RM3) { rig.phi = rig.phiG; rig.radius = rig.radG; rig.phiG = null; }
+    else {
+      rig.phi += (rig.phiG - rig.phi) * 0.08;
+      rig.radius += (rig.radG - rig.radius) * 0.08;
+      if (Math.abs(rig.phiG - rig.phi) < 0.005) rig.phiG = null;
+    }
   }
   if (world && world.mode === "lin") {
-    explodeK += (explodeTarget - explodeK) * 0.09;
+    explodeK = RM3 ? explodeTarget : explodeK + (explodeTarget - explodeK) * 0.09;
     world.nodeObjs.forEach(function(o) { o.g.position.z = o.baseZ * explodeK; });
     world.planeObjs.forEach(function(o) { o.mesh.position.z = o.baseZ * explodeK; o.lab.position.z = o.baseZ * explodeK; });
     world.edgeObjs.forEach(function(eo) {
@@ -387,8 +391,8 @@ function frame() {
     refreshOpacity();
     window.__k = explodeK;
   }
-  rig.target.lerp(rig.goal, 0.07);
-  if (rig.radius > 345 && window.__intro) rig.radius *= 0.995; else window.__intro = false;
+  if (RM3) rig.target.copy(rig.goal); else rig.target.lerp(rig.goal, 0.07);
+  if (RM3) { window.__intro = false; } else if (rig.radius > 345 && window.__intro) { rig.radius *= 0.995; } else { window.__intro = false; }
   camera.position.set(
     rig.target.x + rig.radius * Math.sin(rig.phi) * Math.sin(rig.theta),
     rig.target.y + rig.radius * Math.cos(rig.phi),
