@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>keifu 3D 試作 2 — three.js 単体（BOM サムネイル＋時間層）</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0b0e14; color: #d7dce6; font: 13px/1.7 ui-monospace, Menlo, monospace; }
+  .col { max-width: 900px; margin: 0 auto; padding: 18px 16px 30px; }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  .dim { color: #8a93a5; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  button { background: #171c28; color: #d7dce6; border: 1px solid #39415a; border-radius: 6px; padding: 6px 14px; font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { border-color: #ffff00; color: #ffff00; }
+  #scene { height: 62vh; min-height: 380px; border: 1px solid #2a3040; border-radius: 8px; overflow: hidden; cursor: grab; touch-action: none; }
+  #scene:active { cursor: grabbing; }
+  #info { margin-top: 10px; min-height: 1.7em; }
+  #info b { color: #ffff00; font-weight: normal; }
+</style>
+</head>
+<body>
+<div class="col">
+  <h1>keifu 3D 試作 2 — three.js 単体で自作</h1>
+  <div class="dim">3d-force-graph を介さず、three.js（1 本・650KB）だけで描く版。BOM は写真タイル、系譜は Z 軸＝時間の層。配置は物理演算なしの決定式 — 時間層の Z は設計どおりの値に固定される。</div>
+  <div class="row">
+    <button id="btnBom" aria-pressed="true">BOM（写真）</button>
+    <button id="btnLin" aria-pressed="false">系譜（Z＝時間）</button>
+    <button id="btnSpin" aria-pressed="true">回転 ON</button>
+  </div>
+  <div id="scene"></div>
+  <div id="info">読み込み中…</div>
+  <div class="dim">ドラッグで回転／ホイールで拡大・縮小／ノードをクリックするとカメラが寄って詳細が出る。</div>
+</div>
+<script src="./libs/three.min.js"></script>
+<script>
+"use strict";
+function tile(bg, fg, label) {
+  var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='120' height='90'>"
+    + "<rect width='120' height='90' fill='" + bg + "'/>"
+    + "<circle cx='60' cy='40' r='20' fill='none' stroke='" + fg + "' stroke-width='5'/>"
+    + "<text x='60' y='80' font-family='monospace' font-size='11' fill='" + fg + "' text-anchor='middle'>" + label + "</text></svg>";
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+var BOM = {
+  nodes: [
+    {id: "pA", label: "製品A", kind: "root", group: "assy", img: tile("#2b3a55", "#cfe0ff", "ASSY")},
+    {id: "eng", label: "エンジンASSY", group: "assy", img: tile("#24344d", "#a9c6ff", "ENG")},
+    {id: "crank", label: "クランクシャフト", group: "part", img: tile("#33413a", "#b9ffd0", "CRK")},
+    {id: "piston", label: "ピストン", group: "part", img: tile("#3a3341", "#e3c8ff", "PST")},
+    {id: "gear", label: "ギア", group: "part", img: tile("#413a2e", "#ffe9a8", "GEAR")},
+    {id: "cover", label: "カバー", group: "part"},
+    {id: "frame", label: "フレーム", group: "frame", img: tile("#2e2e38", "#d8d8e8", "FRM")}
+  ],
+  edges: [
+    {from: "pA", to: "eng"}, {from: "pA", to: "frame"},
+    {from: "eng", to: "crank"}, {from: "eng", to: "piston"}, {from: "eng", to: "gear"}, {from: "eng", to: "cover"}
+  ]
+};
+var LINEAGE = {
+  dates: ["2026-11-26", "2026-11-27", "2026-11-28"],
+  nodes: [
+    {id: "v05", label: "v0.5.0 npm 公開", group: "rel", day: 0},
+    {id: "repo", label: "独立 repo 化", group: "rel", day: 1},
+    {id: "v06", label: "v0.6.0 DOT入出力", group: "rel", day: 1},
+    {id: "v07", label: "v0.7.0 Mermaid取込", group: "rel", day: 1},
+    {id: "v08", label: "v0.8.0 テーマ契約", group: "rel", day: 1},
+    {id: "v09", label: "v0.9.0 fromDOT", group: "rel", day: 2},
+    {id: "v10", label: "v0.10.0 時間軸記法", group: "rel", day: 2}
+  ],
+  edges: [
+    {from: "v05", to: "repo", type: "derive"}, {from: "repo", to: "v06", type: "derive"},
+    {from: "v06", to: "v07", type: "derive"}, {from: "v07", to: "v08", type: "derive"},
+    {from: "v08", to: "v09", type: "derive"}, {from: "v09", to: "v10", type: "derive"}
+  ]
+};
+var GROUP_COLOR = {root: 0xffd97f, assy: 0x7fb2ff, part: 0x9fe8a9, frame: 0xe8a9c8, rel: 0xffd97f};
+var DAY_Z = 78;
+
+var el = document.getElementById("scene");
+var info = document.getElementById("info");
+var renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+el.appendChild(renderer.domElement);
+var scene = new THREE.Scene();
+scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+var dirL = new THREE.DirectionalLight(0xffffff, 1.2); dirL.position.set(120, 180, 240); scene.add(dirL);
+var camera = new THREE.PerspectiveCamera(55, 1, 0.1, 6000);
+
+/* camera rig: spherical orbit around a target */
+var rig = {theta: 0.7, phi: 1.05, radius: 560, target: new THREE.Vector3(0, 0, 0), goal: new THREE.Vector3(0, 0, 0)};
+var spin = true;
+
+function labelSprite(text, accent) {
+  var fs = 30, pad = 14;
+  var cv = document.createElement("canvas");
+  var cx = cv.getContext("2d");
+  cx.font = fs + "px ui-monospace, monospace";
+  var w = Math.ceil(cx.measureText(text).width) + pad * 2;
+  cv.width = w; cv.height = fs + pad * 2;
+  cx = cv.getContext("2d");
+  cx.font = fs + "px ui-monospace, monospace";
+  cx.fillStyle = "rgba(8,10,16,0.72)"; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.fillStyle = accent || "#d7dce6"; cx.textBaseline = "middle";
+  cx.fillText(text, pad, cv.height / 2 + 1);
+  var tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: false}));
+  var H = 11; sp.scale.set(H * cv.width / cv.height, H, 1);
+  return sp;
+}
+
+var world = null; /* {group, hits:[], pos:{id:Vector3}} */
+function clearWorld() {
+  if (world) { scene.remove(world.group); }
+  world = {group: new THREE.Group(), hits: [], pos: {}};
+  scene.add(world.group);
+}
+function addNodeVisual(n, p) {
+  var g = new THREE.Group(); g.position.copy(p);
+  if (n.img) {
+    var tex = new THREE.TextureLoader().load(n.img);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var spr = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true}));
+    spr.scale.set(44, 33, 1);
+    g.add(spr);
+  } else {
+    var sph = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 18),
+      new THREE.MeshLambertMaterial({color: GROUP_COLOR[n.group] || 0xaab4c8}));
+    g.add(sph);
+  }
+  var lab = labelSprite(n.label); lab.position.set(0, n.img ? -23 : -19, 0); g.add(lab);
+  var hit = new THREE.Mesh(new THREE.SphereGeometry(23, 8, 8),
+    new THREE.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false}));
+  hit.userData.node = n; hit.position.copy(p);
+  world.group.add(g); world.group.add(hit); world.hits.push(hit);
+  world.pos[n.id] = p;
+}
+function addEdge(a, b, derive) {
+  var pa = world.pos[a], pb = world.pos[b];
+  if (!pa || !pb) return;
+  var geo = new THREE.BufferGeometry().setFromPoints([pa, pb]);
+  if (derive) {
+    var m = new THREE.LineDashedMaterial({color: 0xd8b25c, dashSize: 6, gapSize: 4, transparent: true, opacity: 0.9});
+    var line = new THREE.Line(geo, m); line.computeLineDistances(); world.group.add(line);
+  } else {
+    world.group.add(new THREE.Line(geo, new THREE.LineBasicMaterial({color: 0x7787a8, transparent: true, opacity: 0.6})));
+  }
+}
+function layoutBOM(data) {
+  var kids = {}, byId = {};
+  data.nodes.forEach(function(n) { byId[n.id] = n; kids[n.id] = []; });
+  data.edges.forEach(function(e) { if (kids[e.from]) kids[e.from].push(e.to); });
+  var root = data.nodes.filter(function(n) { return n.kind === "root"; })[0] || data.nodes[0];
+  var pos = {}, slot = 0;
+  (function place(id, depth) {
+    var cs = kids[id] || [];
+    var xs = cs.map(function(c) { return place(c, depth + 1); });
+    var x = xs.length ? xs.reduce(function(s, v) { return s + v; }, 0) / xs.length : (slot++) * 52;
+    pos[id] = new THREE.Vector3(x, 92 - depth * 58, 0);
+    return x;
+  })(root.id, 0);
+  var cx = pos[root.id].x;
+  data.nodes.forEach(function(n) { if (pos[n.id]) pos[n.id].x -= cx; });
+  return pos;
+}
+function layoutLineage(data) {
+  var pos = {}, days = {};
+  data.nodes.forEach(function(n, i) {
+    pos[n.id] = new THREE.Vector3((i - (data.nodes.length - 1) / 2) * 56, 0, (n.day || 0) * DAY_Z - DAY_Z);
+    days[n.day || 0] = true;
+  });
+  Object.keys(days).forEach(function(d) {
+    var z = d * DAY_Z - DAY_Z;
+    var plane = new THREE.Mesh(new THREE.PlaneGeometry(430, 130),
+      new THREE.MeshBasicMaterial({color: 0x2a3c5f, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false}));
+    plane.position.set(0, 0, z); world.group.add(plane);
+    var lab = labelSprite("day " + d + (data.dates && data.dates[d] ? " · " + data.dates[d] : ""), "#ffd97f");
+    lab.position.set(-215, 58, z); world.group.add(lab);
+  });
+  return pos;
+}
+function build(data, mode) {
+  clearWorld();
+  var pos = mode === "lin" ? layoutLineage(data) : layoutBOM(data);
+  data.nodes.forEach(function(n) { if (pos[n.id]) addNodeVisual(n, pos[n.id]); });
+  data.edges.forEach(function(e) { addEdge(e.from, e.to, e.type === "derive"); });
+  rig.goal.set(0, 0, 0);
+  window.__pos = {};
+  Object.keys(world.pos).forEach(function(id) { var v = world.pos[id]; window.__pos[id] = [v.x, v.y, v.z]; });
+  window.__mode = mode;
+}
+function resize() {
+  var w = el.clientWidth, h = el.clientHeight;
+  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", resize);
+
+/* interaction */
+var drag = null, moved = 0;
+el.addEventListener("pointerdown", function(ev) { drag = {x: ev.clientX, y: ev.clientY}; moved = 0; el.setPointerCapture(ev.pointerId); });
+el.addEventListener("pointermove", function(ev) {
+  if (!drag) return;
+  var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+  moved += Math.abs(dx) + Math.abs(dy);
+  rig.theta -= dx * 0.005; rig.phi = Math.max(0.15, Math.min(2.9, rig.phi - dy * 0.005));
+  drag = {x: ev.clientX, y: ev.clientY};
+});
+el.addEventListener("pointerup", function(ev) {
+  var wasDrag = moved > 6; drag = null;
+  if (wasDrag || !world) return;
+  var r = renderer.domElement.getBoundingClientRect();
+  var mouse = new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  var rc = new THREE.Raycaster();
+  rc.setFromCamera(mouse, camera);
+  var hits = rc.intersectObjects(world.hits);
+  if (hits.length) {
+    var n = hits[0].object.userData.node;
+    rig.goal.copy(world.pos[n.id]);
+    info.innerHTML = "<b>" + n.label + "</b> — " + (n.kind === "root" ? "最上位の製品。" : "BOM の構成品。") + (n.img ? "写真タイル付き。" : "写真なし（点で表示）。");
+  }
+});
+el.addEventListener("wheel", function(ev) {
+  ev.preventDefault();
+  rig.radius = Math.max(120, Math.min(1200, rig.radius * (ev.deltaY > 0 ? 1.12 : 0.9)));
+}, {passive: false});
+
+var btnBom = document.getElementById("btnBom"), btnLin = document.getElementById("btnLin"), btnSpin = document.getElementById("btnSpin");
+function setMode(mode) {
+  btnBom.setAttribute("aria-pressed", mode === "bom"); btnLin.setAttribute("aria-pressed", mode === "lin");
+  if (mode === "bom") { build(BOM, "bom"); rig.radius = 380; rig.theta = 0.5; rig.phi = 1.15; info.textContent = "BOM：写真のある部品はタイル、無い部品は点。クリックで寄れる。"; }
+  else { build(LINEAGE, "lin"); rig.radius = 460; rig.theta = 0.85; rig.phi = 1.0; info.textContent = "系譜：手前→奥が時間（day 0→2）。層の板が同じ日の面。"; }
+}
+btnBom.addEventListener("click", function() { setMode("bom"); });
+btnLin.addEventListener("click", function() { setMode("lin"); });
+btnSpin.addEventListener("click", function() {
+  spin = !spin; btnSpin.setAttribute("aria-pressed", spin); btnSpin.textContent = spin ? "回転 ON" : "回転 OFF";
+});
+
+function frame() {
+  requestAnimationFrame(frame);
+  if (spin && !drag) rig.theta += 0.0016;
+  rig.target.lerp(rig.goal, 0.07);
+  if (rig.radius > 345 && window.__intro) rig.radius *= 0.995; else window.__intro = false;
+  camera.position.set(
+    rig.target.x + rig.radius * Math.sin(rig.phi) * Math.sin(rig.theta),
+    rig.target.y + rig.radius * Math.cos(rig.phi),
+    rig.target.z + rig.radius * Math.sin(rig.phi) * Math.cos(rig.theta));
+  camera.lookAt(rig.target);
+  renderer.render(scene, camera);
+}
+resize();
+window.__intro = true;
+setMode("bom");
+frame();
+</script>
+</body>
+</html>
