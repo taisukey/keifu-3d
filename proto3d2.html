@@ -28,6 +28,7 @@
     <button id="btnLin" aria-pressed="false">系譜（Z＝時間）</button>
     <button id="btnSpin" aria-pressed="true">回転 ON</button>
     <button id="btnBird" aria-pressed="false">鳥瞰</button>
+    <button id="btnSpring" aria-pressed="true">バネ ON</button>
   </div>
   <div class="row" id="playRow" style="display:none; align-items:center">
     <button id="btnPlay" aria-pressed="false">▶ 再生</button>
@@ -97,7 +98,7 @@ var dirL = new THREE.DirectionalLight(0xffffff, 1.2); dirL.position.set(120, 180
 var camera = new THREE.PerspectiveCamera(55, 1, 0.1, 6000);
 
 /* camera rig: spherical orbit around a target */
-var rig = {theta: 0.7, phi: 1.05, radius: 560, target: new THREE.Vector3(0, 0, 0), goal: new THREE.Vector3(0, 0, 0), phiG: null, radG: null};
+var rig = {theta: 0.7, phi: 1.05, radius: 560, target: new THREE.Vector3(0, 0, 0), goal: new THREE.Vector3(0, 0, 0), phiG: null, radG: null, tVel: new THREE.Vector3(0, 0, 0)};
 window.__rig = rig;
 var spin = true;
 
@@ -358,6 +359,14 @@ var explodeK = 1, explodeTarget = 1;
 function exShow() { exLabel.textContent = "展開 ×" + explodeTarget.toFixed(1); btnExplode.setAttribute("aria-pressed", explodeTarget > 1.05 ? "true" : "false"); }
 exSlider.addEventListener("input", function() { explodeTarget = explodeK = parseFloat(exSlider.value); exShow(); });
 btnExplode.addEventListener("click", function() { explodeTarget = explodeTarget > 1.05 ? 1 : 2.2; exSlider.value = explodeTarget; exShow(); });
+var exVel = 0, phiVel = 0, radVel = 0;
+var btnSpring = document.getElementById("btnSpring"), springOn = true;
+btnSpring.addEventListener("click", function() {
+  springOn = !springOn;
+  btnSpring.setAttribute("aria-pressed", springOn ? "true" : "false");
+  btnSpring.textContent = springOn ? "バネ ON" : "バネ OFF";
+  exVel = 0; phiVel = 0; radVel = 0; rig.tVel.set(0, 0, 0);
+});
 var btnBird = document.getElementById("btnBird"), bird = false;
 btnBird.addEventListener("click", function() {
   bird = !bird;
@@ -370,7 +379,15 @@ function frame() {
   requestAnimationFrame(frame);
   if (spin && !drag) rig.theta += 0.0016;
   if (rig.phiG != null) {
-    if (RM3) { rig.phi = rig.phiG; rig.radius = rig.radG; rig.phiG = null; }
+    if (RM3) { rig.phi = rig.phiG; rig.radius = rig.radG; rig.phiG = null; phiVel = 0; radVel = 0; }
+    else if (springOn) {
+      phiVel = (phiVel + (rig.phiG - rig.phi) * 0.04) * 0.78;
+      radVel = (radVel + (rig.radG - rig.radius) * 0.04) * 0.78;
+      rig.phi += phiVel; rig.radius += radVel;
+      if (rig.phi < 0.02) rig.phi = 0.02;
+      if (rig.phi > 1.6) rig.phi = 1.6;
+      if (Math.abs(rig.phiG - rig.phi) < 0.003 && Math.abs(phiVel) < 0.003) { rig.phi = rig.phiG; rig.phiG = null; phiVel = 0; radVel = 0; }
+    }
     else {
       rig.phi += (rig.phiG - rig.phi) * 0.08;
       rig.radius += (rig.radG - rig.radius) * 0.08;
@@ -378,7 +395,14 @@ function frame() {
     }
   }
   if (world && world.mode === "lin") {
-    explodeK = RM3 ? explodeTarget : explodeK + (explodeTarget - explodeK) * 0.09;
+    if (RM3) { explodeK = explodeTarget; exVel = 0; }
+    else if (springOn) {
+      exVel = (exVel + (explodeTarget - explodeK) * 0.045) * 0.80;
+      explodeK += exVel;
+      if (explodeK < 0.7) explodeK = 0.7;
+      if (explodeK > 3.0) explodeK = 3.0;
+    }
+    else explodeK = explodeK + (explodeTarget - explodeK) * 0.09;
     world.nodeObjs.forEach(function(o) { o.g.position.z = o.baseZ * explodeK; });
     world.planeObjs.forEach(function(o) { o.mesh.position.z = o.baseZ * explodeK; o.lab.position.z = o.baseZ * explodeK; });
     world.edgeObjs.forEach(function(eo) {
@@ -391,7 +415,14 @@ function frame() {
     refreshOpacity();
     window.__k = explodeK;
   }
-  if (RM3) rig.target.copy(rig.goal); else rig.target.lerp(rig.goal, 0.07);
+  if (RM3) { rig.target.copy(rig.goal); rig.tVel.set(0, 0, 0); }
+  else if (springOn) {
+    rig.tVel.x = (rig.tVel.x + (rig.goal.x - rig.target.x) * 0.045) * 0.82;
+    rig.tVel.y = (rig.tVel.y + (rig.goal.y - rig.target.y) * 0.045) * 0.82;
+    rig.tVel.z = (rig.tVel.z + (rig.goal.z - rig.target.z) * 0.045) * 0.82;
+    rig.target.add(rig.tVel);
+  }
+  else rig.target.lerp(rig.goal, 0.07);
   if (RM3) { window.__intro = false; } else if (rig.radius > 345 && window.__intro) { rig.radius *= 0.995; } else { window.__intro = false; }
   camera.position.set(
     rig.target.x + rig.radius * Math.sin(rig.phi) * Math.sin(rig.theta),
