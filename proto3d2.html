@@ -3,28 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg">
 <title>keifu 3D 試作 2 — three.js 単体（BOM サムネイル＋時間層）</title>
 <style>
   :root { color-scheme: dark; }
-  body { margin: 0; background: #0b0e14; color: #d7dce6; font: 13px/1.7 ui-monospace, Menlo, monospace; }
+  body { margin: 0; background: #101012; color: #e8e8ea; font: 13px/1.7 ui-monospace, Menlo, monospace; }
   .col { max-width: 900px; margin: 0 auto; padding: 18px 16px 30px; }
-  h1 { font-size: 15px; margin: 0 0 4px; }
-  .dim { color: #8a93a5; }
+  h1 { font-size: 15px; margin: 0; }
+  .lockup { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+  .lockup img { display: block; }
+  .dim { color: #8e8e95; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-  button { background: #171c28; color: #d7dce6; border: 1px solid #39415a; border-radius: 6px; padding: 6px 14px; font: inherit; cursor: pointer; }
-  button[aria-pressed="true"] { border-color: #ffff00; color: #ffff00; }
-  #scene { position: relative; height: 62vh; min-height: 380px; border: 1px solid #2a3040; border-radius: 8px; overflow: hidden; cursor: grab; touch-action: none; }
+  button { background: #17171a; color: #e8e8ea; border: 1px solid #333338; border-radius: 8px; padding: 6px 14px; font: inherit; cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
+  button:hover { border-color: #8e8e95; }
+  button:focus-visible { outline: 2px solid #ffff00; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  button[aria-pressed="true"] { border-color: #ffff00; color: #ffff00; background: rgba(255,255,0,.08); }
+  #scene { position: relative; height: 62vh; min-height: 380px; border: 1px solid #2c2c31; border-radius: 8px; overflow: hidden; cursor: grab; touch-action: none; background: #0b0b0d; }
   .zoomctl { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 4px; z-index: 3; }
   .zoomctl button { width: 30px; height: 30px; padding: 0; line-height: 1; font-size: 15px; }
   .zoomctl button:disabled { opacity: .35; cursor: default; }
   #scene:active { cursor: grabbing; }
-  #info { margin-top: 10px; min-height: 1.7em; }
+  #info { margin-top: 10px; min-height: 1.7em; border: 1px solid #2c2c31; border-radius: 8px; padding: 8px 12px; background: #17171a; }
   #info b { color: #ffff00; font-weight: normal; }
 </style>
 </head>
 <body>
 <div class="col">
-  <h1>keifu 3D 試作 2 — three.js 単体で自作</h1>
+  <div class="lockup"><img src="logo-dark.svg" width="30" height="30" alt=""><h1>keifu-3d — three.js 単体で自作</h1></div>
   <div class="dim">3d-force-graph を介さず、three.js（1 本・650KB）だけで描く版。BOM は写真タイル、系譜は Z 軸＝時間の層。配置は物理演算なしの決定式 — 時間層の Z は設計どおりの値に固定される。</div>
   <div class="row">
     <button id="btnBom" aria-pressed="true">BOM（写真）</button>

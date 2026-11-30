@@ -21,23 +21,28 @@
 
 Open `proto3d2.html` in a browser — it works from `file://`.
 
+![BOM view](screenshot-bom.png)
+
+![Lineage view — the Z axis is time](screenshot-lineage.png)
+
 ## Notes
 
 - 3d-force-graph (three-render-objects) never started rendering in our environment — blank screen in both UMD and ESM setups — so it was not adopted. Plain three.js rendered fine in the same environment.
 - Verified working on the author's M1 Mac / Brave on 2026-11-28.
 - Division of roles: keifu is the *grammar* of lineage (the data model); three.js is just the drawing material for the viewing layer. The 2D reading layer is keifu itself — the two are siblings, not rivals.
 - This repository is private by decision (2026-11-28). It is storage for experiments; anything that proves itself here may graduate later.
+- 2026-12-01: first GUI polish pass — the page chrome moved to the keifu family palette (near-black, grey lines, yellow accent), with the logo lockup, a favicon, visible focus outlines and a detail card for the info line. Behaviour unchanged.
 
 ## Before going public (memo)
 
 A checklist to work through before this repository is made public — written while everything is still small:
 
 - [ ] Add badges to this README (license, latest release; a CI badge once CI exists; an npm badge only if this ever ships as a package)
-- [ ] Set up CI (at minimum a smoke check that `proto3d2.html` loads and renders)
+- [x] Set up CI (at minimum a smoke check that `proto3d2.html` loads and renders) — `smoke.yml` runs `smoke.mjs` (headless Chromium, software WebGL) on every push
 - [ ] If Pages is enabled, give the site an entry point (`proto3d2.html` is not `index.html`) and wire up `favicon.svg` / the logos
 - [ ] Repay the first accessibility debt: keyboard node selection (see `ACCESSIBILITY.md`)
-- [ ] Add a screenshot or GIF of the 3D views to this README
-- [ ] Re-check the three.js version and its license notice; decide self-hosting vs CDN for any public page
+- [x] Add a screenshot or GIF of the 3D views to this README — BOM and lineage views above (2026-12-01)
+- [x] Re-check the three.js version and its license notice; decide self-hosting vs CDN for any public page — the bundled `libs/three.min.js` carries its MIT notice (SPDX) in its header; self-hosting is the standing decision
 - [ ] Run the pre-publication scrub: no stray names, paths or private data anywhere (the same discipline as chat-map)
 - [ ] Decide the graduation path: stay a demo, become a keifu add-on, or fold into keifu's docs examples
 

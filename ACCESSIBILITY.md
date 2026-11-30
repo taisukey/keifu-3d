@@ -21,7 +21,7 @@ Status of `proto3d2.html` as of 2026-11-28. This is a prototype; this note state
 
 - **The 3D scene itself is not screen-reader accessible.** There is no text alternative for the spatial layout. The same keifu-format data is fully readable in the 2D keifu views (Graph / Cards / Tree) — use those as the accessible route to the data.
 - **Nodes cannot be selected from the keyboard.** Selection (and with it the bloodline lens) is pointer-only.
-- **Zoom and orbit are pointer-only** (drag / wheel). No keyboard or button alternative yet.
+- **Orbit is pointer-only** (drag). Zoom has a button alternative (the + / − overlay, keyboard-operable); orbit does not yet.
 - **Node labels are canvas sprites**, not DOM text, so they are not reachable by assistive technology.
 
 These gaps are recorded, not hidden. If this prototype graduates, keyboard node selection is the first debt to repay.
