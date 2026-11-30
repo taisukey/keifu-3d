@@ -2,6 +2,8 @@
 
 # keifu-3d — a viewing layer for lineage data (prototype storage)
 
+![smoke](https://github.com/taisukey/keifu-3d/actions/workflows/smoke.yml/badge.svg) ![license: MIT](https://img.shields.io/badge/license-MIT-green)
+
 3D prototypes that render [keifu](https://github.com/taisukey/keifu)-format data as a *viewing layer*. Kept in a separate, private repository on purpose: the published keifu library is dependency-zero and single-file, and these experiments (which use three.js) must not blur that line.
 
 ## Contents
@@ -17,7 +19,7 @@
 - **Time-axis explode** — the day layers spread along Z (×1.0–2.6) while the lineage edges stretch to follow; the layer planes fade as the spacing itself starts to show the time. An exploded view whose axis is time, not assembly.
 - **Bloodline lens** — click a node and its ancestors tint warm (orange), its descendants cool (blue), and everything off the bloodline sinks to a ghost. Click empty space to clear.
 - **Bird's-eye preset** — one button glides the camera to a top-down view (auto-rotate stops); press again to return to the oblique view.
-- Drag to rotate, wheel or the + / − buttons to zoom, click a node to glide the camera to it, auto-rotate on by default.
+- Drag to rotate, wheel or the + / − buttons to zoom, click a node — or focus the canvas and step with ←/→ — to glide the camera to it, auto-rotate on by default.
 
 Open `proto3d2.html` in a browser — it works from `file://`.
 
@@ -37,10 +39,10 @@ Open `proto3d2.html` in a browser — it works from `file://`.
 
 A checklist to work through before this repository is made public — written while everything is still small:
 
-- [ ] Add badges to this README (license, latest release; a CI badge once CI exists; an npm badge only if this ever ships as a package)
+- [x] Add badges to this README — CI smoke + license are in (a release badge if a release ever happens; an npm badge only if this ever ships as a package)
 - [x] Set up CI (at minimum a smoke check that `proto3d2.html` loads and renders) — `smoke.yml` runs `smoke.mjs` (headless Chromium, software WebGL) on every push
 - [ ] If Pages is enabled, give the site an entry point (`proto3d2.html` is not `index.html`) and wire up `favicon.svg` / the logos
-- [ ] Repay the first accessibility debt: keyboard node selection (see `ACCESSIBILITY.md`)
+- [x] Repay the first accessibility debt: keyboard node selection (see `ACCESSIBILITY.md`) — the canvas is focusable, ←/→ steps through nodes, Esc clears the lens (2026-12-01)
 - [x] Add a screenshot or GIF of the 3D views to this README — BOM and lineage views above (2026-12-01)
 - [x] Re-check the three.js version and its license notice; decide self-hosting vs CDN for any public page — the bundled `libs/three.min.js` carries its MIT notice (SPDX) in its header; self-hosting is the standing decision
 - [ ] Run the pre-publication scrub: no stray names, paths or private data anywhere (the same discipline as chat-map)

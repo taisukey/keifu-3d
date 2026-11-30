@@ -1,7 +1,8 @@
 /* Smoke check for proto3d2.html: serves this folder, opens the page in
    headless Chromium (software WebGL), and fails unless the 3D scene
    mounts, a canvas appears, and the lineage view switches without a
-   page error. Needs playwright (CI installs it with --no-save). */
+   page error; it also steps the keyboard selection once and checks the
+   bloodline lens engaged. Needs playwright (CI installs it --no-save). */
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
@@ -32,9 +33,15 @@ await page.waitForTimeout(1500);
 await page.click("#btnLin");
 await page.waitForTimeout(1200);
 const pressed = await page.getAttribute("#btnLin", "aria-pressed");
+await page.evaluate(() => document.querySelector("#scene canvas").focus());
+await page.keyboard.press("ArrowRight");
+await page.waitForTimeout(400);
+const lens = await page.evaluate(() => window.__lens);
+const infoText = await page.textContent("#info");
 await browser.close();
 server.close();
 
 if (errors.length) { console.error("page errors:", errors); process.exit(1); }
 if (pressed !== "true") { console.error("lineage view did not engage"); process.exit(1); }
-console.log("smoke: proto3d2.html loads, renders, and switches views");
+if (!lens || !infoText.includes("系譜レンズ")) { console.error("keyboard node selection did not engage the lens"); process.exit(1); }
+console.log("smoke: proto3d2.html loads, renders, switches views, keyboard selection works");

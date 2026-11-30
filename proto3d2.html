@@ -24,6 +24,7 @@
   .zoomctl button { width: 30px; height: 30px; padding: 0; line-height: 1; font-size: 15px; }
   .zoomctl button:disabled { opacity: .35; cursor: default; }
   #scene:active { cursor: grabbing; }
+  #scene canvas:focus-visible { outline: 2px solid #ffff00; outline-offset: -2px; }
   #info { margin-top: 10px; min-height: 1.7em; border: 1px solid #2c2c31; border-radius: 8px; padding: 8px 12px; background: #17171a; }
   #info b { color: #ffff00; font-weight: normal; }
 </style>
@@ -101,6 +102,7 @@ var info = document.getElementById("info");
 var renderer = new THREE.WebGLRenderer({antialias: true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 el.appendChild(renderer.domElement);
+renderer.domElement.setAttribute("tabindex", "0");
 var scene = new THREE.Scene();
 scene.add(new THREE.AmbientLight(0xffffff, 1.5));
 var dirL = new THREE.DirectionalLight(0xffffff, 1.2); dirL.position.set(120, 180, 240); scene.add(dirL);
@@ -255,20 +257,45 @@ el.addEventListener("pointerup", function(ev) {
   rc.setFromCamera(mouse, camera);
   var hits = rc.intersectObjects(world.hits);
   if (hits.length) {
-    var n = hits[0].object.userData.node;
-    rig.goal.copy(world.nodeObjById[n.id].g.position);
-    if (world.mode === "lin") {
-      setLens(n.id);
-      var bl = bloodline(n.id);
-      info.innerHTML = "<b>" + n.label + "</b> の系譜レンズ — 祖先 " + Object.keys(bl.anc).length + " 件（橙）／子孫 " + Object.keys(bl.desc).length + " 件（青）。空き地をクリックで解除。";
-    } else {
-      info.innerHTML = "<b>" + n.label + "</b> — " + (n.kind === "root" ? "最上位の製品。" : "BOM の構成品。") + (n.img ? "写真タイル付き。" : "写真なし（点で表示）。");
-    }
+    pickNode(hits[0].object.userData.node);
   } else if (world.mode === "lin" && world.lens) {
     setLens(null);
     info.textContent = "系譜レンズを解除した。";
   }
 });
+/* Keyboard node selection: focus the canvas, step with the arrow
+   keys; selection behaves exactly like a pointer pick (camera glide,
+   bloodline lens in lineage view). Esc clears the lens. */
+var kbSel = null;
+function pickNode(n) {
+  if (!n || !world) return;
+  kbSel = n.id;
+  rig.goal.copy(world.nodeObjById[n.id].g.position);
+  if (world.mode === "lin") {
+    setLens(n.id);
+    var bl = bloodline(n.id);
+    info.innerHTML = "<b>" + n.label + "</b> の系譜レンズ — 祖先 " + Object.keys(bl.anc).length + " 件（橙）／子孫 " + Object.keys(bl.desc).length + " 件（青）。空き地をクリックで解除。";
+  } else {
+    info.innerHTML = "<b>" + n.label + "</b> — " + (n.kind === "root" ? "最上位の製品。" : "BOM の構成品。") + (n.img ? "写真タイル付き。" : "写真なし（点で表示）。");
+  }
+}
+renderer.domElement.addEventListener("keydown", function(ev) {
+  if (!world || !world.nodeObjs.length) return;
+  if (ev.key === "Escape") {
+    if (world.mode === "lin" && world.lens) { setLens(null); kbSel = null; info.textContent = "系譜レンズを解除した。"; }
+    return;
+  }
+  var ids = world.nodeObjs.map(function(o) { return o.id; });
+  var i = ids.indexOf(kbSel);
+  if (ev.key === "ArrowRight" || ev.key === "ArrowDown") i = i < 0 ? 0 : (i + 1) % ids.length;
+  else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") i = i < 0 ? ids.length - 1 : (i - 1 + ids.length) % ids.length;
+  else return;
+  ev.preventDefault();
+  var id = ids[i], node = null;
+  world.hits.forEach(function(h) { if (h.userData.node.id === id) node = h.userData.node; });
+  if (node) pickNode(node);
+});
+
 el.addEventListener("wheel", function(ev) {
   ev.preventDefault();
   rig.radius = Math.max(120, Math.min(1200, rig.radius * (ev.deltaY > 0 ? 1.12 : 0.9)));
@@ -286,9 +313,10 @@ btnZoomOut.addEventListener("click", function() { zoomStep3(1.34); });
 
 var btnBom = document.getElementById("btnBom"), btnLin = document.getElementById("btnLin"), btnSpin = document.getElementById("btnSpin");
 function setMode(mode) {
+  kbSel = null;
   btnBom.setAttribute("aria-pressed", mode === "bom"); btnLin.setAttribute("aria-pressed", mode === "lin");
-  if (mode === "bom") { build(BOM, "bom"); stopPlay3(); playRow.style.display = "none"; bird = false; btnBird.setAttribute("aria-pressed", "false"); rig.phiG = null; rig.radius = 380; rig.theta = 0.5; rig.phi = 1.15; info.textContent = "BOM：写真のある部品はタイル、無い部品は点。クリックで寄れる。"; renderer.domElement.setAttribute("role", "img"); renderer.domElement.setAttribute("aria-label", "BOM の 3D 表示：写真タイル付きの部品ツリー"); }
-  else { build(LINEAGE, "lin"); playRow.style.display = ""; daySlider.max = world.maxDay; explodeK = explodeTarget = 1; exSlider.value = 1; exShow(); setLens(null); applyDay(world.maxDay); bird = false; btnBird.setAttribute("aria-pressed", "false"); rig.phiG = null; rig.radius = 460; rig.theta = 0.85; rig.phi = 1.0; info.textContent = "系譜：手前→奥が時間（day 0→2）。▶ 再生で古い日→新しい日が順に灯る。スライダーでも動かせる。"; renderer.domElement.setAttribute("role", "img"); renderer.domElement.setAttribute("aria-label", "系譜の 3D 表示：時間の層に並んだ版の系譜"); }
+  if (mode === "bom") { build(BOM, "bom"); stopPlay3(); playRow.style.display = "none"; bird = false; btnBird.setAttribute("aria-pressed", "false"); rig.phiG = null; rig.radius = 380; rig.theta = 0.5; rig.phi = 1.15; info.textContent = "BOM：写真のある部品はタイル、無い部品は点。クリック／←→キーで寄れる。"; renderer.domElement.setAttribute("role", "img"); renderer.domElement.setAttribute("aria-label", "BOM の 3D 表示：写真タイル付きの部品ツリー。←→キーでノード選択可"); }
+  else { build(LINEAGE, "lin"); playRow.style.display = ""; daySlider.max = world.maxDay; explodeK = explodeTarget = 1; exSlider.value = 1; exShow(); setLens(null); applyDay(world.maxDay); bird = false; btnBird.setAttribute("aria-pressed", "false"); rig.phiG = null; rig.radius = 460; rig.theta = 0.85; rig.phi = 1.0; info.textContent = "系譜：手前→奥が時間（day 0→2）。▶ 再生で古い日→新しい日が順に灯る。スライダーでも動かせる。←→でノード選択、Escでレンズ解除。"; renderer.domElement.setAttribute("role", "img"); renderer.domElement.setAttribute("aria-label", "系譜の 3D 表示：時間の層に並んだ版の系譜。←→キーでノード選択可"); }
 }
 btnBom.addEventListener("click", function() { setMode("bom"); });
 btnLin.addEventListener("click", function() { setMode("lin"); });
