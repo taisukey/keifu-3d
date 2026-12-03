@@ -21,7 +21,7 @@
 - **Bird's-eye preset** — one button glides the camera to a top-down view (auto-rotate stops); press again to return to the oblique view.
 - Drag to rotate, Ctrl+wheel or pinch — or the + / − buttons — to zoom, click a node — or focus the canvas and step with ←/→ — to glide the camera to it, auto-rotate on by default.
 
-Open `proto3d2.html` in a browser — it works from `file://`.
+Open `proto3d2.html` in a browser — it works from `file://`. (`index.html` is the landing page / Pages entry.)
 
 ![BOM view](screenshot-bom.png)
 
@@ -41,12 +41,12 @@ A checklist to work through before this repository is made public — written wh
 
 - [x] Add badges to this README — CI smoke + license are in (a release badge if a release ever happens; an npm badge only if this ever ships as a package)
 - [x] Set up CI (at minimum a smoke check that `proto3d2.html` loads and renders) — `smoke.yml` runs `smoke.mjs` (headless Chromium, software WebGL) on every push
-- [ ] If Pages is enabled, give the site an entry point (`proto3d2.html` is not `index.html`) and wire up `favicon.svg` / the logos
+- [x] Give the site an entry point and wire up the logos — `index.html` is the front door (logo, a one-line intro, a link to the viewer; `favicon.svg` wired) (2026-12-03). Pages itself switches on when the repo goes public
 - [x] Repay the first accessibility debt: keyboard node selection (see `ACCESSIBILITY.md`) — the canvas is focusable, ←/→ steps through nodes, Esc clears the lens (2026-12-01)
 - [x] Add a screenshot or GIF of the 3D views to this README — BOM and lineage views above (2026-12-01)
 - [x] Re-check the three.js version and its license notice; decide self-hosting vs CDN for any public page — the bundled `libs/three.min.js` carries its MIT notice (SPDX) in its header; self-hosting is the standing decision
 - [ ] Run the pre-publication scrub: no stray names, paths or private data anywhere (the same discipline as chat-map)
-- [ ] Decide the graduation path: stay a demo, become a keifu add-on, or fold into keifu's docs examples
+- [x] Decide the graduation path — decided 2026-12-03: stay an independent demo repository, published with GitHub Pages
 
 ## License
 
