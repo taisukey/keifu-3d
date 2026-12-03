@@ -374,7 +374,9 @@ btnSpin.addEventListener("click", function() {
 var playRow = document.getElementById("playRow"), btnPlay = document.getElementById("btnPlay"),
     daySlider = document.getElementById("daySlider"), dayLabel = document.getElementById("dayLabel");
 var curDay = 0, playTimer = null;
-var RM3 = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+var RM3Q = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+var RM3 = !!(RM3Q && RM3Q.matches);
+if (RM3Q && RM3Q.addEventListener) RM3Q.addEventListener("change", function(e) { RM3 = e.matches; if (RM3 && spin) btnSpin.click(); });
 if (RM3 && spin) btnSpin.click();
 var planeFade = 1;
 function refreshOpacity() {
