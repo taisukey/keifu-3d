@@ -38,10 +38,15 @@ await page.keyboard.press("ArrowRight");
 await page.waitForTimeout(400);
 const lens = await page.evaluate(() => window.__lens);
 const infoText = await page.textContent("#info");
+await page.click('#nodeList button[data-nid="repo"]');
+await page.waitForTimeout(300);
+const lens2 = await page.evaluate(() => window.__lens);
+const current = await page.getAttribute('#nodeList button[data-nid="repo"]', "aria-current");
 await browser.close();
 server.close();
 
 if (errors.length) { console.error("page errors:", errors); process.exit(1); }
 if (pressed !== "true") { console.error("lineage view did not engage"); process.exit(1); }
 if (!lens || !infoText.includes("系譜レンズ")) { console.error("keyboard node selection did not engage the lens"); process.exit(1); }
-console.log("smoke: proto3d2.html loads, renders, switches views, keyboard selection works");
+if (lens2 !== "repo" || current !== "true") { console.error("2D list selection did not sync"); process.exit(1); }
+console.log("smoke: proto3d2.html loads, renders, switches views, keyboard and 2D-list selection work");

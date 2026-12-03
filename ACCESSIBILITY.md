@@ -10,6 +10,7 @@ Status of `proto3d2.html` as of 2026-12-01. This is a prototype; this note state
 - **Sliders have names.** The day slider and the explode slider carry `aria-label`s.
 - **Focus stays visible.** No outline is ever removed; the browser's focus indicator applies as-is.
 - **Nodes are selectable from the keyboard.** Focus the canvas and step through nodes with ←/→ (or ↑/↓): selection glides the camera and, in the lineage view, applies the bloodline lens — the same behaviour as a pointer pick. Esc clears the lens.
+- **A 2D list mirrors the scene.** Every node of the current dataset is also a button in a plain list under the scene; choosing one selects it in 3D (the current selection is marked with `aria-current`), so the data stays readable where WebGL or a pointer is unavailable.
 - **Results are announced in text.** The status line is `aria-live="polite"`. Selections, playback state and bloodline-lens results (ancestor/descendant counts) are reported as text — colour is never the only signal.
 - **The canvas identifies itself.** The WebGL canvas carries `role="img"` and an `aria-label` describing the current view (BOM tree / lineage layers), updated on view switches.
 - **Reduced motion is honoured** (`prefers-reduced-motion: reduce`):

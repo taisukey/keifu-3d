@@ -27,6 +27,8 @@
   #scene canvas:focus-visible { outline: 2px solid #ffff00; outline-offset: -2px; }
   #info { margin-top: 10px; min-height: 1.7em; border: 1px solid #2c2c31; border-radius: 8px; padding: 8px 12px; background: #17171a; }
   #info b { color: #ffff00; font-weight: normal; }
+  #nodeList { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; }
+  #nodeList button[aria-current="true"] { border-color: #ffff00; color: #ffff00; background: rgba(255,255,0,.08); }
 </style>
 </head>
 <body>
@@ -50,6 +52,8 @@
   </div>
   <div id="scene"><div class="zoomctl"><button type="button" id="btnZoomIn" aria-label="拡大">+</button><button type="button" id="btnZoomOut" aria-label="縮小">−</button></div></div>
   <div id="info" aria-live="polite">読み込み中…</div>
+  <div class="dim" style="margin-top:10px">ノード一覧（2D リスト）— 3D が見えない環境でも、ここから選べる。</div>
+  <ul id="nodeList" aria-label="ノード一覧"></ul>
   <div class="dim">ドラッグで回転／Ctrl+ホイール（ピンチ）で拡大・縮小／ノードをクリックするとカメラが寄って詳細が出る。</div>
 </div>
 <script src="./libs/three.min.js"></script>
@@ -244,6 +248,18 @@ function build(data, mode) {
   data.edges.forEach(function(e) { addEdge(e.from, e.to, e.type === "derive"); });
   rig.goal.set(0, 0, 0);
   if (DEBUG3) { window.__pos = {}; Object.keys(world.pos).forEach(function(id) { var v = world.pos[id]; window.__pos[id] = [v.x, v.y, v.z]; }); window.__mode = mode; }
+  var nl = document.getElementById("nodeList");
+  nl.innerHTML = "";
+  data.nodes.forEach(function(n) {
+    var li = document.createElement("li");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = n.label + (mode === "lin" ? "（day " + (n.day || 0) + "）" : "（" + (n.group || "") + "）");
+    btn.setAttribute("data-nid", n.id);
+    btn.addEventListener("click", function() { pickNode(n); });
+    li.appendChild(btn);
+    nl.appendChild(li);
+  });
 }
 function resize() {
   var w = el.clientWidth, h = el.clientHeight;
@@ -274,6 +290,7 @@ el.addEventListener("pointerup", function(ev) {
     pickNode(hits[0].object.userData.node);
   } else if (world.mode === "lin" && world.lens) {
     setLens(null);
+    kbSel = null; syncListSel();
     info.textContent = "系譜レンズを解除した。";
   }
 });
@@ -281,6 +298,15 @@ el.addEventListener("pointerup", function(ev) {
    keys; selection behaves exactly like a pointer pick (camera glide,
    bloodline lens in lineage view). Esc clears the lens. */
 var kbSel = null;
+function syncListSel() {
+  var nl = document.getElementById("nodeList");
+  if (!nl) return;
+  var btns = nl.querySelectorAll("button");
+  for (var i = 0; i < btns.length; i++) {
+    if (btns[i].getAttribute("data-nid") === kbSel) btns[i].setAttribute("aria-current", "true");
+    else btns[i].removeAttribute("aria-current");
+  }
+}
 function pickNode(n) {
   if (!n || !world) return;
   kbSel = n.id;
@@ -292,11 +318,12 @@ function pickNode(n) {
   } else {
     info.innerHTML = "<b>" + escH(n.label) + "</b> — " + (n.kind === "root" ? "最上位の製品。" : "BOM の構成品。") + (n.img ? "写真タイル付き。" : "写真なし（点で表示）。");
   }
+  syncListSel();
 }
 renderer.domElement.addEventListener("keydown", function(ev) {
   if (!world || !world.nodeObjs.length) return;
   if (ev.key === "Escape") {
-    if (world.mode === "lin" && world.lens) { setLens(null); kbSel = null; info.textContent = "系譜レンズを解除した。"; }
+    if (world.mode === "lin" && world.lens) { setLens(null); kbSel = null; syncListSel(); info.textContent = "系譜レンズを解除した。"; }
     return;
   }
   var ids = world.nodeObjs.map(function(o) { return o.id; });
