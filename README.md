@@ -45,7 +45,7 @@ A checklist to work through before this repository is made public — written wh
 - [x] Repay the first accessibility debt: keyboard node selection (see `ACCESSIBILITY.md`) — the canvas is focusable, ←/→ steps through nodes, Esc clears the lens (2026-12-01)
 - [x] Add a screenshot or GIF of the 3D views to this README — BOM and lineage views above (2026-12-01)
 - [x] Re-check the three.js version and its license notice; decide self-hosting vs CDN for any public page — the bundled `libs/three.min.js` carries its MIT notice (SPDX) in its header; self-hosting is the standing decision
-- [ ] Run the pre-publication scrub: no stray names, paths or private data anywhere (the same discipline as chat-map)
+- [x] Run the pre-publication scrub — done 2026-12-03: every commit in the history was scanned (file inventory plus content grep for names, addresses, local paths); the only hits were inside the bundled three.js library itself
 - [x] Decide the graduation path — decided 2026-12-03: stay an independent demo repository, published with GitHub Pages
 
 ## License
