@@ -19,7 +19,7 @@
   button:focus-visible { outline: 2px solid #ffff00; outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { button { transition: none; } }
   button[aria-pressed="true"] { border-color: #ffff00; color: #ffff00; background: rgba(255,255,0,.08); }
-  #scene { position: relative; height: 62vh; min-height: 380px; border: 1px solid #2c2c31; border-radius: 8px; overflow: hidden; cursor: grab; touch-action: none; background: #0b0b0d; }
+  #scene { position: relative; height: 62vh; min-height: 380px; border: 1px solid #2c2c31; border-radius: 8px; overflow: hidden; cursor: grab; touch-action: pan-y; background: #0b0b0d; }
   .zoomctl { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 4px; z-index: 3; }
   .zoomctl button { width: 30px; height: 30px; padding: 0; line-height: 1; font-size: 15px; }
   .zoomctl button:disabled { opacity: .35; cursor: default; }
@@ -50,7 +50,7 @@
   </div>
   <div id="scene"><div class="zoomctl"><button type="button" id="btnZoomIn" aria-label="拡大">+</button><button type="button" id="btnZoomOut" aria-label="縮小">−</button></div></div>
   <div id="info" aria-live="polite">読み込み中…</div>
-  <div class="dim">ドラッグで回転／ホイールで拡大・縮小／ノードをクリックするとカメラが寄って詳細が出る。</div>
+  <div class="dim">ドラッグで回転／Ctrl+ホイール（ピンチ）で拡大・縮小／ノードをクリックするとカメラが寄って詳細が出る。</div>
 </div>
 <script src="./libs/three.min.js"></script>
 <script>
@@ -99,6 +99,7 @@ var GROUP_COLOR = {root: 0xffd97f, assy: 0x7fb2ff, part: 0x9fe8a9, frame: 0xe8a9
 var DAY_Z = 78;
 
 var el = document.getElementById("scene");
+var DEBUG3 = /[?&]debug\b/.test(location.search);
 var info = document.getElementById("info");
 var renderer = new THREE.WebGLRenderer({antialias: true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -111,7 +112,7 @@ var camera = new THREE.PerspectiveCamera(55, 1, 0.1, 6000);
 
 /* camera rig: spherical orbit around a target */
 var rig = {theta: 0.7, phi: 1.05, radius: 560, target: new THREE.Vector3(0, 0, 0), goal: new THREE.Vector3(0, 0, 0), phiG: null, radG: null, tVel: new THREE.Vector3(0, 0, 0)};
-window.__rig = rig;
+if (DEBUG3) window.__rig = rig;
 var spin = true;
 
 function labelSprite(text, accent) {
@@ -237,14 +238,12 @@ function build(data, mode) {
   clearWorld();
   data.nodes.forEach(function(n) { world.dayOf[n.id] = n.day || 0; });
   world.mode = mode; world.edgesRaw = data.edges;
-  window.__world = world;
+  if (DEBUG3) window.__world = world;
   var pos = mode === "lin" ? layoutLineage(data) : layoutBOM(data);
   data.nodes.forEach(function(n) { if (pos[n.id]) addNodeVisual(n, pos[n.id]); });
   data.edges.forEach(function(e) { addEdge(e.from, e.to, e.type === "derive"); });
   rig.goal.set(0, 0, 0);
-  window.__pos = {};
-  Object.keys(world.pos).forEach(function(id) { var v = world.pos[id]; window.__pos[id] = [v.x, v.y, v.z]; });
-  window.__mode = mode;
+  if (DEBUG3) { window.__pos = {}; Object.keys(world.pos).forEach(function(id) { var v = world.pos[id]; window.__pos[id] = [v.x, v.y, v.z]; }); window.__mode = mode; }
 }
 function resize() {
   var w = el.clientWidth, h = el.clientHeight;
@@ -262,6 +261,7 @@ el.addEventListener("pointermove", function(ev) {
   rig.theta -= dx * 0.005; rig.phi = Math.max(0.15, Math.min(2.9, rig.phi - dy * 0.005));
   drag = {x: ev.clientX, y: ev.clientY};
 });
+el.addEventListener("pointercancel", function() { drag = null; });
 el.addEventListener("pointerup", function(ev) {
   var wasDrag = moved > 6; drag = null;
   if (wasDrag || !world) return;
@@ -311,16 +311,21 @@ renderer.domElement.addEventListener("keydown", function(ev) {
 });
 
 el.addEventListener("wheel", function(ev) {
+  if (!ev.ctrlKey && !ev.metaKey) return;
   ev.preventDefault();
   rig.radius = Math.max(120, Math.min(1200, rig.radius * (ev.deltaY > 0 ? 1.12 : 0.9)));
+  syncZoomBtns();
 }, {passive: false});
 
 var btnZoomIn = document.getElementById("btnZoomIn"), btnZoomOut = document.getElementById("btnZoomOut");
+function syncZoomBtns() {
+  btnZoomIn.disabled = rig.radius <= 120.01;
+  btnZoomOut.disabled = rig.radius >= 1199.99;
+}
 function zoomStep3(f) {
   rig.radius = Math.max(120, Math.min(1200, rig.radius * f));
   if (rig.radG != null) rig.radG = Math.max(120, Math.min(1200, rig.radG * f));
-  btnZoomIn.disabled = rig.radius <= 120.01;
-  btnZoomOut.disabled = rig.radius >= 1199.99;
+  syncZoomBtns();
 }
 btnZoomIn.addEventListener("click", function() { zoomStep3(0.75); });
 btnZoomOut.addEventListener("click", function() { zoomStep3(1.34); });
@@ -331,6 +336,7 @@ function setMode(mode) {
   btnBom.setAttribute("aria-pressed", mode === "bom"); btnLin.setAttribute("aria-pressed", mode === "lin");
   if (mode === "bom") { build(BOM, "bom"); stopPlay3(); playRow.style.display = "none"; bird = false; btnBird.setAttribute("aria-pressed", "false"); rig.phiG = null; rig.radius = 380; rig.theta = 0.5; rig.phi = 1.15; info.textContent = "BOM：写真のある部品はタイル、無い部品は点。クリック／←→キーで寄れる。"; renderer.domElement.setAttribute("role", "img"); renderer.domElement.setAttribute("aria-label", "BOM の 3D 表示：写真タイル付きの部品ツリー。←→キーでノード選択可"); }
   else { build(LINEAGE, "lin"); playRow.style.display = ""; daySlider.max = world.maxDay; explodeK = explodeTarget = 1; exSlider.value = 1; exShow(); setLens(null); applyDay(world.maxDay); bird = false; btnBird.setAttribute("aria-pressed", "false"); rig.phiG = null; rig.radius = 460; rig.theta = 0.85; rig.phi = 1.0; info.textContent = "系譜：手前→奥が時間（day 0→2）。▶ 再生で古い日→新しい日が順に灯る。スライダーでも動かせる。←→でノード選択、Escでレンズ解除。"; renderer.domElement.setAttribute("role", "img"); renderer.domElement.setAttribute("aria-label", "系譜の 3D 表示：時間の層に並んだ版の系譜。←→キーでノード選択可"); }
+  syncZoomBtns();
 }
 btnBom.addEventListener("click", function() { setMode("bom"); });
 btnLin.addEventListener("click", function() { setMode("lin"); });
@@ -387,7 +393,7 @@ function setLens(id) {
   if (!world) return;
   world.lens = id;
   applyLens();
-  window.__lens = id;
+  if (DEBUG3) window.__lens = id;
 }
 function applyDay(d) {
   curDay = d;
@@ -397,7 +403,7 @@ function applyDay(d) {
   refreshOpacity();
   daySlider.value = d;
   dayLabel.textContent = "day " + d + (LINEAGE.dates && LINEAGE.dates[d] ? " · " + LINEAGE.dates[d] : "");
-  window.__curDay = d;
+  if (DEBUG3) window.__curDay = d;
 }
 function stopPlay3() {
   if (playTimer) { clearInterval(playTimer); playTimer = null; }
@@ -436,8 +442,14 @@ btnBird.addEventListener("click", function() {
   else { rig.phiG = 1.0; rig.radG = world && world.mode === "lin" ? 460 : 380; }
 });
 
+var introOn = false;
+var paused3 = false, sceneInView = true;
+function updPaused3() { paused3 = document.hidden || !sceneInView; }
+document.addEventListener("visibilitychange", updPaused3);
+if (window.IntersectionObserver) new IntersectionObserver(function(es) { sceneInView = es[0].isIntersecting; updPaused3(); }, {threshold: 0.02}).observe(el);
 function frame() {
   requestAnimationFrame(frame);
+  if (paused3) return;
   if (spin && !drag) rig.theta += 0.0016;
   if (rig.phiG != null) {
     if (RM3) { rig.phi = rig.phiG; rig.radius = rig.radG; rig.phiG = null; phiVel = 0; radVel = 0; }
@@ -474,7 +486,7 @@ function frame() {
     });
     planeFade = 1 - Math.min(0.75, (explodeK - 1) * 0.45);
     refreshOpacity();
-    window.__k = explodeK;
+    if (DEBUG3) window.__k = explodeK;
   }
   if (RM3) { rig.target.copy(rig.goal); rig.tVel.set(0, 0, 0); }
   else if (springOn) {
@@ -484,7 +496,7 @@ function frame() {
     rig.target.add(rig.tVel);
   }
   else rig.target.lerp(rig.goal, 0.07);
-  if (RM3) { window.__intro = false; } else if (rig.radius > 345 && window.__intro) { rig.radius *= 0.995; } else { window.__intro = false; }
+  if (RM3) { introOn = false; } else if (rig.radius > 345 && introOn) { rig.radius *= 0.995; } else { introOn = false; }
   camera.position.set(
     rig.target.x + rig.radius * Math.sin(rig.phi) * Math.sin(rig.theta),
     rig.target.y + rig.radius * Math.cos(rig.phi),
@@ -493,7 +505,7 @@ function frame() {
   renderer.render(scene, camera);
 }
 resize();
-window.__intro = true;
+introOn = true;
 setMode("bom");
 frame();
 </script>

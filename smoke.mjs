@@ -27,7 +27,7 @@ const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "-
 const page = await browser.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
-await page.goto(`http://127.0.0.1:${port}/proto3d2.html`);
+await page.goto(`http://127.0.0.1:${port}/proto3d2.html?debug`);
 await page.waitForSelector("#scene canvas", { timeout: 20000 });
 await page.waitForTimeout(1500);
 await page.click("#btnLin");

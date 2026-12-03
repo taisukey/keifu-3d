@@ -19,7 +19,7 @@
 - **Time-axis explode** — the day layers spread along Z (×1.0–2.6) while the lineage edges stretch to follow; the layer planes fade as the spacing itself starts to show the time. An exploded view whose axis is time, not assembly.
 - **Bloodline lens** — click a node and its ancestors tint warm (orange), its descendants cool (blue), and everything off the bloodline sinks to a ghost. Click empty space to clear.
 - **Bird's-eye preset** — one button glides the camera to a top-down view (auto-rotate stops); press again to return to the oblique view.
-- Drag to rotate, wheel or the + / − buttons to zoom, click a node — or focus the canvas and step with ←/→ — to glide the camera to it, auto-rotate on by default.
+- Drag to rotate, Ctrl+wheel or pinch — or the + / − buttons — to zoom, click a node — or focus the canvas and step with ←/→ — to glide the camera to it, auto-rotate on by default.
 
 Open `proto3d2.html` in a browser — it works from `file://`.
 
