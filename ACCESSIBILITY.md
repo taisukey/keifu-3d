@@ -25,4 +25,4 @@ Status of `proto3d2.html` as of 2026-12-01. This is a prototype; this note state
 - **Orbit is pointer-only** (drag). Zoom has a button alternative (the + / − overlay, keyboard-operable); orbit does not yet.
 - **Node labels are canvas sprites**, not DOM text, so they are not reachable by assistive technology.
 
-These gaps are recorded, not hidden. The first recorded debt — keyboard node selection — was repaid on 2026-12-01; orbit without a pointer is the largest remaining one.
+These gaps are recorded, not hidden. The first recorded gap — keyboard node selection — was closed on 2026-12-01; orbit without a pointer is the largest remaining one.
