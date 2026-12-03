@@ -55,11 +55,12 @@
 <script src="./libs/three.min.js"></script>
 <script>
 "use strict";
+function escH(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function tile(bg, fg, label) {
   var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='120' height='90'>"
     + "<rect width='120' height='90' fill='" + bg + "'/>"
     + "<circle cx='60' cy='40' r='20' fill='none' stroke='" + fg + "' stroke-width='5'/>"
-    + "<text x='60' y='80' font-family='monospace' font-size='11' fill='" + fg + "' text-anchor='middle'>" + label + "</text></svg>";
+    + "<text x='60' y='80' font-family='monospace' font-size='11' fill='" + fg + "' text-anchor='middle'>" + escH(label) + "</text></svg>";
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
 var BOM = {
@@ -132,8 +133,21 @@ function labelSprite(text, accent) {
 }
 
 var world = null; /* {group, hits:[], pos:{id:Vector3}} */
+function disposeDeep(root) {
+  root.traverse(function (o) {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) {
+      var ms = Array.isArray(o.material) ? o.material : [o.material];
+      ms.forEach(function (m) {
+        if (m.map) m.map.dispose();
+        if (m.alphaMap) m.alphaMap.dispose();
+        m.dispose();
+      });
+    }
+  });
+}
 function clearWorld() {
-  if (world) { scene.remove(world.group); }
+  if (world) { disposeDeep(world.group); scene.remove(world.group); }
   world = {group: new THREE.Group(), hits: [], pos: {}, timed: [], maxDay: 0, dayOf: {}, nodeObjs: [], nodeObjById: {}, planeObjs: [], edgeObjs: [], edgesRaw: [], lens: null, mode: null};
   scene.add(world.group);
 }
@@ -274,9 +288,9 @@ function pickNode(n) {
   if (world.mode === "lin") {
     setLens(n.id);
     var bl = bloodline(n.id);
-    info.innerHTML = "<b>" + n.label + "</b> の系譜レンズ — 祖先 " + Object.keys(bl.anc).length + " 件（橙）／子孫 " + Object.keys(bl.desc).length + " 件（青）。空き地をクリックで解除。";
+    info.innerHTML = "<b>" + escH(n.label) + "</b> の系譜レンズ — 祖先 " + Object.keys(bl.anc).length + " 件（橙）／子孫 " + Object.keys(bl.desc).length + " 件（青）。空き地をクリックで解除。";
   } else {
-    info.innerHTML = "<b>" + n.label + "</b> — " + (n.kind === "root" ? "最上位の製品。" : "BOM の構成品。") + (n.img ? "写真タイル付き。" : "写真なし（点で表示）。");
+    info.innerHTML = "<b>" + escH(n.label) + "</b> — " + (n.kind === "root" ? "最上位の製品。" : "BOM の構成品。") + (n.img ? "写真タイル付き。" : "写真なし（点で表示）。");
   }
 }
 renderer.domElement.addEventListener("keydown", function(ev) {
