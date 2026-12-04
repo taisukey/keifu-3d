@@ -6,7 +6,7 @@
 
 **Live demo: https://taisukey.github.io/keifu-3d/**
 
-A small viewer that renders [keifu](https://github.com/taisukey/keifu)-format data in 3D. It runs on three.js alone — no other dependency, no build step — and it does not load keifu.js: it consumes the keifu data format (`nodes` / `edges` / `day` / `group`) directly.
+A small viewer that renders [keifu](https://github.com/taisukey/keifu)-format data in 3D. It runs on three.js alone — no other dependency, no build step — and it does not load keifu.js: it consumes the keifu data format (`nodes` / `edges` / `day` / `group`) directly. It does not render part geometry — it places photos and relationships in 3D space.
 
 ## Contents
 

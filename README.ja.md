@@ -6,7 +6,7 @@
 
 **ライブデモ： https://taisukey.github.io/keifu-3d/**
 
-[keifu](https://github.com/taisukey/keifu) 形式のデータを 3D で描く、小さなビューア。依存は three.js だけで、ビルドも不要。keifu.js は読み込まず、keifu のデータ形式（`nodes` / `edges` / `day` / `group`）をそのまま食う。
+[keifu](https://github.com/taisukey/keifu) 形式のデータを 3D で描く、小さなビューア。依存は three.js だけで、ビルドも不要。keifu.js は読み込まず、keifu のデータ形式（`nodes` / `edges` / `day` / `group`）をそのまま食う。部品の形状は扱いません。写真とつながりを 3D 空間に置くビューアです。
 
 ## 構成
 
