@@ -41,6 +41,16 @@
 - 置き場を keifu 本体と分けているのは意図的です。本体は依存ゼロ・単一ファイルが看板で、このビューアは three.js に依存するので、線を混ぜません
 - 実験の間は Private で寝かせ、2026-12-03 に GitHub Pages と一緒に公開しました。公開前に全履歴の精査を実施しました（ファイル目録＋固有名・アドレス・ローカルパスの確認。検出は同梱 three.js の内部のみでした）
 
+## 一家
+
+文法は1つ、役割ごとに描く口を分けます。
+
+- [keifu](https://github.com/taisukey/keifu) — ブラウザの 2D、読むため
+- keifu-3d — 3D、眺めるため （この repo）
+- [keifu-tui](https://github.com/taisukey/keifu-tui) — ターミナル、シェルから確認するため
+- [ohgi](https://github.com/taisukey/ohgi) — 同じ木のサンバースト／icicle 表示
+- [holon](https://github.com/taisukey/holon) — どの部分も全体になれる木の探索
+
 ## ライセンス
 
 MIT（`LICENSE` 参照）。three.js は作者らによる MIT ライセンス。

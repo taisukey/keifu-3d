@@ -41,6 +41,16 @@ To run it locally, open `proto3d2.html` in a browser — it works from `file://`
 - The viewer lives in its own repository on purpose: the keifu library is dependency-zero and single-file, and this experiment depends on three.js, so the two stay separate.
 - Kept private while it was an experiment; made public on 2026-12-03 with GitHub Pages, after a scrub of the full history (file inventory plus a content check for names, addresses and local paths — the only hits were inside the bundled three.js itself).
 
+## The family
+
+One grammar, a renderer for each role:
+
+- [keifu](https://github.com/taisukey/keifu) — 2D in the browser, to read
+- keifu-3d — 3D, to look at (this repo)
+- [keifu-tui](https://github.com/taisukey/keifu-tui) — the terminal, to check from a shell
+- [ohgi](https://github.com/taisukey/ohgi) — sunburst / icicle views of the same trees
+- [holon](https://github.com/taisukey/holon) — tree exploration where every part can become the whole
+
 ## License
 
 MIT (see `LICENSE`). three.js is MIT-licensed by its authors.
