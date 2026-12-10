@@ -8,6 +8,8 @@
 
 [keifu](https://github.com/taisukey/keifu) 形式のデータを 3D で描く、小さなビューアです。依存は three.js だけで、ビルドも不要です。keifu.js は読み込まず、keifu のデータ形式（`nodes` / `edges` / `day` / `group`）をそのまま受け取ります。部品の形状は扱いません。写真とつながりを 3D 空間に置くビューアです。
 
+**系図の3D可視化**——部品表（BOM）と系譜を 3D 空間に置き、Z 軸を時間にして再生できます。
+
 ## 構成
 
 - `proto3d2.html` — 本体。Vanilla three.js 単体＋自作の接続コード（数百行）

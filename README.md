@@ -8,6 +8,8 @@
 
 A small viewer that renders [keifu](https://github.com/taisukey/keifu)-format data in 3D. It runs on three.js alone — no other dependency, no build step — and it does not load keifu.js: it consumes the keifu data format (`nodes` / `edges` / `day` / `group`) directly. It does not render part geometry — it places photos and relationships in 3D space.
 
+**3D lineage visualization** — a bill of materials and its lineage placed in 3D space, with time as the Z axis and playback along it.
+
 ## Contents
 
 - `proto3d2.html` — the viewer. Vanilla three.js plus a few hundred lines of hand-written glue code.
