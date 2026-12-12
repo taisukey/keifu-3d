@@ -43,7 +43,7 @@ To run it locally, open `proto3d2.html` in a browser — it works from `file://`
 
 ## Notes
 
-- 3d-force-graph (three-render-objects) never started rendering in our environment — blank screen in both UMD and ESM setups — so it was not adopted. Plain three.js rendered fine in the same environment.
+- Built on plain three.js, no extra dependency: a wrapper library we tried never started rendering in our environment (blank screen in both UMD and ESM setups), while three.js alone rendered fine.
 - Verified working on the author's M1 Mac / Brave on 2026-11-28.
 - Division of roles: keifu is the *grammar* of lineage (the data model); three.js is just the drawing material for the viewing layer. The 2D reading layer is keifu itself — the two are siblings, not rivals.
 - The viewer lives in its own repository on purpose: the keifu library is dependency-zero and single-file, and this experiment depends on three.js, so the two stay separate.
