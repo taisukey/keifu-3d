@@ -43,11 +43,8 @@ To run it locally, open `proto3d2.html` in a browser — it works from `file://`
 
 ## Notes
 
-- Built on plain three.js, no extra dependency: a wrapper library we tried never started rendering in our environment (blank screen in both UMD and ESM setups), while three.js alone rendered fine.
-- Verified working on the author's M1 Mac / Brave on 2026-11-28.
-- Division of roles: keifu is the *grammar* of lineage (the data model); three.js is just the drawing material for the viewing layer. The 2D reading layer is keifu itself — the two are siblings, not rivals.
-- The viewer lives in its own repository on purpose: the keifu library is dependency-zero and single-file, and this experiment depends on three.js, so the two stay separate.
-- Kept private while it was an experiment; made public on 2026-12-03 with GitHub Pages, after a scrub of the full history (file inventory plus a content check for names, addresses and local paths — the only hits were inside the bundled three.js itself).
+- Built on plain three.js, no extra dependency. keifu is the grammar; three.js is only the drawing material for this viewing layer.
+- Kept in its own repository on purpose: keifu stays dependency-zero and single-file, this layer depends on three.js.
 
 ## The family
 
