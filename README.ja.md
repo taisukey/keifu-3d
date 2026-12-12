@@ -50,6 +50,7 @@
 - [keifu](https://github.com/taisukey/keifu) — ブラウザの 2D、読むため
 - keifu-3d — 3D、眺めるため （この repo）
 - [keifu-tui](https://github.com/taisukey/keifu-tui) — ターミナル、シェルから確認するため
+- [keifu-mcp](https://github.com/taisukey/keifu-mcp) — MCP、エージェントが系譜へ質問するため
 - [ohgi](https://github.com/taisukey/ohgi) — 同じ木のサンバースト／icicle 表示
 - [holon](https://github.com/taisukey/holon) — どの部分も全体になれる木の探索
 

@@ -50,6 +50,7 @@ One grammar, a renderer for each role:
 - [keifu](https://github.com/taisukey/keifu) — 2D in the browser, to read
 - keifu-3d — 3D, to look at (this repo)
 - [keifu-tui](https://github.com/taisukey/keifu-tui) — the terminal, to check from a shell
+- [keifu-mcp](https://github.com/taisukey/keifu-mcp) — MCP, for agents to ask the lineage
 - [ohgi](https://github.com/taisukey/ohgi) — sunburst / icicle views of the same trees
 - [holon](https://github.com/taisukey/holon) — tree exploration where every part can become the whole
 
