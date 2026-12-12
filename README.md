@@ -10,6 +10,12 @@ A small viewer that renders [keifu](https://github.com/taisukey/keifu)-format da
 
 **3D lineage visualization** — a bill of materials and its lineage placed in 3D space, with time as the Z axis and playback along it.
 
+**keifu-3d's seat in the family: time.** The other tools read, check
+and ask about a lineage as it stands; keifu-3d is the one that shows
+how it got there — structure changing along the time axis, played
+back layer by layer. It is deliberately not a general 3D viewer and
+not on npm: a Pages demo and a single HTML file you can open.
+
 ## Contents
 
 - `proto3d2.html` — the viewer. Vanilla three.js plus a few hundred lines of hand-written glue code.
