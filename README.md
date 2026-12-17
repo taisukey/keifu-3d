@@ -1,10 +1,8 @@
 <b>English</b> · [日本語](README.ja.md)
 
-<a href="https://deepwiki.com/taisukey/keifu-3d"><img src="https://devin.ai/assets/askdeepwiki.png" alt="Ask DeepWiki" height="20"></a>
-
 # keifu-3d — a 3D viewer for keifu lineage data
 
-![smoke](https://github.com/taisukey/keifu-3d/actions/workflows/smoke.yml/badge.svg) ![license: MIT](https://img.shields.io/badge/license-MIT-green)
+![smoke](https://github.com/taisukey/keifu-3d/actions/workflows/smoke.yml/badge.svg) ![license: MIT](https://img.shields.io/badge/license-MIT-green) <a href="https://deepwiki.com/taisukey/keifu-3d"><img src="https://devin.ai/assets/askdeepwiki.png" alt="Ask DeepWiki" height="20"></a>
 
 **Live demo: https://taisukey.github.io/keifu-3d/**
 

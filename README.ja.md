@@ -1,10 +1,8 @@
 [English](README.md) · <b>日本語</b>
 
-<a href="https://deepwiki.com/taisukey/keifu-3d"><img src="https://devin.ai/assets/askdeepwiki.png" alt="Ask DeepWiki" height="20"></a>
-
 # keifu-3d — 系譜データを 3D で眺めるビューア
 
-![smoke](https://github.com/taisukey/keifu-3d/actions/workflows/smoke.yml/badge.svg) ![license: MIT](https://img.shields.io/badge/license-MIT-green)
+![smoke](https://github.com/taisukey/keifu-3d/actions/workflows/smoke.yml/badge.svg) ![license: MIT](https://img.shields.io/badge/license-MIT-green) <a href="https://deepwiki.com/taisukey/keifu-3d"><img src="https://devin.ai/assets/askdeepwiki.png" alt="Ask DeepWiki" height="20"></a>
 
 **ライブデモ： https://taisukey.github.io/keifu-3d/**
 
