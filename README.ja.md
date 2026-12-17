@@ -1,5 +1,7 @@
 [English](README.md) · <b>日本語</b>
 
+- DeepWiki（AI生成の概要）：https://deepwiki.com/taisukey/keifu-3d
+
 # keifu-3d — 系譜データを 3D で眺めるビューア
 
 ![smoke](https://github.com/taisukey/keifu-3d/actions/workflows/smoke.yml/badge.svg) ![license: MIT](https://img.shields.io/badge/license-MIT-green)

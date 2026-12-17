@@ -1,5 +1,7 @@
 <b>English</b> · [日本語](README.ja.md)
 
+- DeepWiki (AI-generated overview): https://deepwiki.com/taisukey/keifu-3d
+
 # keifu-3d — a 3D viewer for keifu lineage data
 
 ![smoke](https://github.com/taisukey/keifu-3d/actions/workflows/smoke.yml/badge.svg) ![license: MIT](https://img.shields.io/badge/license-MIT-green)
