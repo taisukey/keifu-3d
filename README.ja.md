@@ -1,6 +1,7 @@
 [English](README.md) · <b>日本語</b>
 
 - DeepWiki（AI生成の概要）：https://deepwiki.com/taisukey/keifu-3d
+[![Ask DeepWiki](https://devin.ai/assets/askdeepwiki.png)](https://deepwiki.com/taisukey/keifu-3d)
 
 # keifu-3d — 系譜データを 3D で眺めるビューア
 
