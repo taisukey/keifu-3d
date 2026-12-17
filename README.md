@@ -1,7 +1,6 @@
 <b>English</b> · [日本語](README.ja.md)
 
-- DeepWiki (AI-generated overview): https://deepwiki.com/taisukey/keifu-3d
-[![Ask DeepWiki](https://devin.ai/assets/askdeepwiki.png)](https://deepwiki.com/taisukey/keifu-3d)
+<a href="https://deepwiki.com/taisukey/keifu-3d"><img src="https://devin.ai/assets/askdeepwiki.png" alt="Ask DeepWiki" height="20"></a>
 
 # keifu-3d — a 3D viewer for keifu lineage data
 
