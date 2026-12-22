@@ -28,6 +28,7 @@ not on npm: a Pages demo and a single HTML file you can open.
 
 - **BOM view** — a photo-tile tree of parts (deterministic layout, no physics).
 - **Lineage view** — the Z axis is time: each node sits on the layer of its `day`, at a Z fixed by that day.
+- **Sample data** — beside the parts BOM and a release lineage, two everyday topics ship as fictional sample data: the lineage of a cup of coffee, and one person's network growing with age.
 - **Time playback** — a play button and a day slider; nodes from the future fade to ghosts. With reduced motion, playback jumps straight to the latest day.
 - **Time-axis explode** — the day layers spread along Z (×1.0–2.6) while the lineage edges stretch to follow; the layer planes fade as the spacing itself starts to show the time. An exploded view whose axis is time, not assembly.
 - **Bloodline lens** — click a node and its ancestors tint warm (orange), its descendants cool (blue), and everything off the bloodline sinks to a ghost. Click empty space to clear.
