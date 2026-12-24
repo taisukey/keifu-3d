@@ -4,6 +4,7 @@ title: "keifu-3d — 系譜データを 3D で眺める"
 
 <style>
 .st-lockup{display:flex;align-items:center;gap:16px;color:var(--vp-c-text-1);text-decoration:none}
+.vp-doc a.st-lockup{text-decoration:none}
 .st-lockup .mark{flex:none;color:var(--vp-c-text-1)}
 .st-lockup .mark svg{height:52px;width:auto;display:block}
 .st-lockup .wordcol{display:flex;flex-direction:column;gap:2px}
