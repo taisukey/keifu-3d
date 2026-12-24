@@ -21,11 +21,6 @@ title: "keifu-3d — 系譜データを 3D で眺める"
 @media (prefers-color-scheme: dark){.logo-dark-only{display:inline}.logo-light-only{display:none}}
 </style>
 
-<div class="vp-raw">
-<a class="st-lockup" href="https://taisukey.github.io/"><span class="wordcol"><span class="word">STUDIO&nbsp;TICO <span class="cursor" aria-hidden="true">█</span></span></span></a>
-<p style="font-size:13px;margin:0 0 12px"><a href="https://taisukey.github.io/">Home</a></p>
-<p class="st-practice">INDEPENDENT PRACTICE — エンジニアリング／言語／ソフトウェア</p>
-</div>
 
 <p align="center">
   <img class="logo-dark-only" src="./logo-dark.svg" alt="keifu-3d logo" width="88"><img class="logo-light-only" src="./logo-light.svg" alt="keifu-3d logo" width="88">
