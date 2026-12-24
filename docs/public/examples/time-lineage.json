@@ -1,0 +1,79 @@
+{
+  "nodes": [
+    {
+      "id": "v010",
+      "label": "v0.1.0 first release",
+      "kind": "release",
+      "group": "rel",
+      "day": 0
+    },
+    {
+      "id": "v020",
+      "label": "v0.2.0 menu + splash",
+      "kind": "release",
+      "group": "rel",
+      "day": 1
+    },
+    {
+      "id": "v030",
+      "label": "v0.3.0 --query",
+      "kind": "release",
+      "group": "rel",
+      "day": 1
+    },
+    {
+      "id": "v040",
+      "label": "v0.4.0 --diff + validation",
+      "kind": "release",
+      "group": "rel",
+      "day": 2
+    },
+    {
+      "id": "v050",
+      "label": "v0.5.0 search + where-used + qty",
+      "kind": "release",
+      "group": "rel",
+      "day": 3
+    },
+    {
+      "id": "v060",
+      "label": "v0.6.0 CI + re-root + folding",
+      "kind": "release",
+      "group": "rel",
+      "day": 3
+    },
+    {
+      "id": "mcp010",
+      "label": "keifu-mcp 0.1.0",
+      "kind": "release",
+      "group": "mcp",
+      "day": 3
+    }
+  ],
+  "edges": [
+    {
+      "from": "v010",
+      "to": "v020"
+    },
+    {
+      "from": "v020",
+      "to": "v030"
+    },
+    {
+      "from": "v030",
+      "to": "v040"
+    },
+    {
+      "from": "v040",
+      "to": "v050"
+    },
+    {
+      "from": "v050",
+      "to": "v060"
+    },
+    {
+      "from": "v050",
+      "to": "mcp010"
+    }
+  ]
+}
