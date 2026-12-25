@@ -7,10 +7,6 @@
   <img class="logo-dark-only" src="./logo-dark.svg" alt="keifu-3d ロゴ" width="88"><img class="logo-light-only" src="./logo-light.svg" alt="keifu-3d ロゴ" width="88">
 </p>
 
-<p align="center">
-  <a href="README.html">English</a> · <b>日本語</b>
-</p>
-
 # keifu-3d — 系譜データを 3D で眺めるビューア
 
 <p align="center">
@@ -24,13 +20,12 @@
 
 **系図の3D可視化**——部品表（BOM）と系譜を 3D 空間に置き、Z 軸を時間にして再生できます。
 
-**一家での keifu-3d の席は「時間」です。**他の道具が系譜の現在を読む・確かめる・問うのに対して、keifu-3d は「どうやってここへ来たか」——時間軸に沿って構造が変わる様子を、層ごとに再生して見せます。汎用 3D ビューアではなく、npm にも載せていません。Pages のデモと、開ける単一 HTML ファイルです。
+**一家での keifu-3d の席は「時間」です。**他の道具が系譜の現在を読む・確かめる・問うのに対して、keifu-3d は「どうやってここへ来たか」——時間軸に沿って構造が変わる様子を、層ごとに再生して見せます。汎用 3D ビューアではなく、npm にも載せていません。Pages のデモで、この repo のドキュメントサイトの中に住んでいます。
 
 ## 構成
 
-- `proto3d2.html` — 本体。Vanilla three.js 単体＋自作の接続コード（数百行）
-- `index.html` — 玄関のページ（GitHub Pages の入口）
-- `libs/three.min.js` — three.js r158（MIT）。自前ホスト
+- `docs/proto3d2.md` — ビューアのページ。本体のスクリプトは `docs/public/page-js/proto3d2.js`（Vanilla three.js 単体＋自作の接続コード数百行）
+- `docs/public/libs/three.min.js` — three.js r158（MIT）。自前ホスト
 - `smoke.mjs` — ヘッドレスのスモークチェック（読み込み・描画・ビュー切替・ノード選択）。CI が push のたびに回します
 - `ACCESSIBILITY.ja.md` — ポインターなしで使うためのメモと、未対応の範囲
 
@@ -46,7 +41,7 @@
 - **2D リスト** — 全ノードが場面の下にボタンとしても並びます。ここで選ぶと 3D 側でも選択され、現在の選択には印が付きます。WebGL やポインターが使えない環境でもデータが読めます
 - ドラッグ回転／Ctrl+ホイール・ピンチ・＋/−ボタンで拡大／クリックか←→キーでカメラ移動／自動回転。素のホイールはページのスクロール
 
-ローカルで開くときは、このフォルダの `proto3d2.html` をブラウザで開きます（file:// で動きます）。
+ローカルで動かすときは `cd docs && npm ci && npm run dev` でドキュメントサイトを起動し、ビューアのページを開きます。ヘッドレスの確認は `node smoke.mjs` です。
 
 ![BOM ビュー](screenshot-bom.png)
 

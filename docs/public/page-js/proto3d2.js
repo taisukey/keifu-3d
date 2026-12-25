@@ -1,4 +1,4 @@
-try{var t=localStorage.getItem("stico-theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.style.colorScheme=t;document.documentElement.setAttribute("data-sttheme",t);}catch(e){}
+try{var t=document.documentElement.classList.contains("dark")?"dark":"light";document.documentElement.style.colorScheme=t;document.documentElement.setAttribute("data-sttheme",t);}catch(e){}
 ;
 "use strict";
 function escH(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -579,16 +579,11 @@ setMode("bom");
 frame();
 ;
 (function () {
-  var b = document.getElementById("stThemeBtn");
-  if (!b) return;
-  b.hidden = false;
-  function cur() { return document.documentElement.getAttribute("data-sttheme") || "dark"; }
-  b.setAttribute("aria-pressed", cur() === "dark" ? "true" : "false");
-  b.onclick = function () {
-    var n = cur() === "dark" ? "light" : "dark";
-    document.documentElement.style.colorScheme = n;
-    document.documentElement.setAttribute("data-sttheme", n);
-    try { localStorage.setItem("stico-theme", n); } catch (e) {}
-    b.setAttribute("aria-pressed", n === "dark" ? "true" : "false");
-  };
+  function sync() {
+    var t = document.documentElement.classList.contains("dark") ? "dark" : "light";
+    document.documentElement.style.colorScheme = t;
+    document.documentElement.setAttribute("data-sttheme", t);
+  }
+  sync();
+  new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 })();

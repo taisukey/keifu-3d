@@ -13,7 +13,6 @@ title: "keifu-3d — 系譜データを 3D で眺める"
 
 <div class="pg pg-proto3d2">
 <div class="col">
-  <header><div class="st-themerow"><button type="button" class="st-themebtn" id="stThemeBtn" hidden aria-pressed="true" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button></div></header>
   <div class="lockup"><img src="./public/logo-dark.svg" width="30" height="30" alt=""><h1>keifu-3d — 系譜データを 3D で眺める</h1></div>
   <div class="dim">3d-force-graph を介さず、three.js（1 本・650KB）だけで描く版。BOM は写真タイル、系譜は Z 軸＝時間の層。配置は物理演算なしの決定式 — 時間層の Z は設計どおりの値に固定される。生活の題材（コーヒー1杯の来歴・人の輪）も、架空の見本データで入れてある。人の輪のドットには顔写真を、BOM・系譜・コーヒーのドットにも関連写真（どちらも生成画像の見本）を組み込んである。</div>
   <div class="row">
