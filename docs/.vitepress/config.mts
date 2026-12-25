@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url'
 // README.md -> README.html (EN), README.ja.md -> README.ja.html (JA),
 // ACCESSIBILITY.md / ACCESSIBILITY.ja.md likewise,
 // so every URL stays exactly as it was before the migration.
-// The viewer (proto3d2.html) stays outside the generator, in public/.
+// The viewer (proto3d2) moved inside the generator on 2026-12-25:
+// it is a source page now (docs/proto3d2.md), at the same URL.
 
 const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -21,7 +22,8 @@ const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 // offer only the languages a page exists in.
 const EXCLUDED_DIRS = new Set(['public', '.vitepress', 'node_modules'])
 const LANG_OVERRIDE: Record<string, 'en' | 'ja'> = {
-  index: 'ja'
+  index: 'ja',
+  proto3d2: 'ja'
 }
 
 function scanMarkdown(dir: string, out: string[] = []): string[] {
@@ -158,7 +160,7 @@ export default defineConfig({
       { text: 'Home', link: 'https://taisukey.github.io/' },
       {
         text: 'Viewer',
-        link: 'https://taisukey.github.io/keifu-3d/proto3d2.html'
+        link: '/proto3d2'
       },
       { text: 'studiotico.com', link: 'https://studiotico.com' }
     ],

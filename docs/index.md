@@ -33,7 +33,7 @@ keifu（系譜データ）のための 3D ビューア。three.js 単体で、�
 <p class="dim">A 3D viewer for keifu lineage data, built on three.js alone. BOM as photo tiles; lineage as layers along a time axis. It does not render part geometry — it places photos and relationships in 3D space.</p>
 
 <div class="vp-raw">
-<p><a class="btn" href="https://taisukey.github.io/keifu-3d/proto3d2.html">ビューアを開く / Open the viewer</a></p>
+<p><a class="btn" href="proto3d2.html">ビューアを開く / Open the viewer</a></p>
 </div>
 
 <p class="dim">ソースと説明: <a href="https://github.com/taisukey/keifu-3d">github.com/taisukey/keifu-3d</a> ／ 本体ライブラリ: <a href="https://github.com/taisukey/keifu">keifu</a></p>
