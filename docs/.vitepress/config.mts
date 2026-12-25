@@ -17,8 +17,9 @@ const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 // A page's language is derived from the actual set of source files,
 // never from the filename alone: in this site's pairs the bare stem
 // is English and its ".ja" sibling is Japanese. A bare file with no
-// pair is English, except the pages listed in LANG_OVERRIDE, which
-// exist in Japanese only (the entrance). PairLink reads this map to
+// pair is English, except the pages listed in LANG_OVERRIDE, whose
+// bare files are Japanese (the entrance and the viewer). Both have
+// English versions since 2026-12-26. PairLink reads this map to
 // offer only the languages a page exists in.
 const EXCLUDED_DIRS = new Set(['public', '.vitepress', 'node_modules'])
 const LANG_OVERRIDE: Record<string, 'en' | 'ja'> = {
@@ -70,6 +71,8 @@ const sidebarEn = [
   {
     text: 'keifu-3d',
     items: [
+      { text: 'Entrance', link: '/index.en' },
+      { text: 'Viewer', link: '/proto3d2.en' },
       { text: 'README', link: '/README' },
       { text: 'Accessibility', link: '/ACCESSIBILITY' },
       { text: 'Security', link: '/SECURITY' },
@@ -83,8 +86,12 @@ const sidebarJa = [
     text: 'keifu-3d',
     items: [
       { text: '入口', link: '/' },
+      { text: 'ビューア', link: '/proto3d2' },
       { text: '日本語 README', link: '/README.ja' },
-      { text: 'アクセシビリティ', link: '/ACCESSIBILITY.ja' }
+      { text: 'アクセシビリティ', link: '/ACCESSIBILITY.ja' },
+      { text: 'セキュリティ', link: '/SECURITY.ja' },
+      { text: '協力', link: '/CONTRIBUTING.ja' },
+      { text: 'SKILL', link: '/skills/keifu-3d/SKILL.ja' }
     ]
   }
 ]
