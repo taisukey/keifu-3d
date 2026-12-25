@@ -22,8 +22,9 @@ A short conversation up front saves us both time.
 
 1. Fork the repository and work on a topic branch.
 2. Keep the change small: one topic per pull request.
-3. Verify before submitting: open `proto3d2.html` in a browser
-   (it works from `file://`, no build step) and check the views —
+3. Verify before submitting: run `node smoke.mjs` (it builds the
+   docs site and checks the viewer page headlessly), or start the
+   docs dev server (`cd docs && npm run dev`) and check the views —
    BOM, lineage, time playback, time-axis explode, the bloodline
    lens and the bird's-eye preset. Say in the description what
    you checked.

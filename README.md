@@ -14,14 +14,13 @@ A small viewer that renders [keifu](https://github.com/taisukey/keifu)-format da
 and ask about a lineage as it stands; keifu-3d is the one that shows
 how it got there — structure changing along the time axis, played
 back layer by layer. It is deliberately not a general 3D viewer and
-not on npm: a Pages demo and a single HTML file you can open.
+not on npm: a Pages demo that lives in this repo's docs site.
 
 ## Contents
 
-- `proto3d2.html` — the viewer. Vanilla three.js plus a few hundred lines of hand-written glue code.
-- `index.html` — the landing page (the GitHub Pages entry point).
-- `libs/three.min.js` — three.js r158 (MIT), self-hosted.
-- `smoke.mjs` — a headless smoke check (loads the page, renders, switches views, selects nodes); CI runs it on every push.
+- `docs/proto3d2.md` — the viewer page. Its script is `docs/public/page-js/proto3d2.js`: vanilla three.js plus a few hundred lines of hand-written glue code.
+- `docs/public/libs/three.min.js` — three.js r158 (MIT), self-hosted.
+- `smoke.mjs` — a headless smoke check (builds the docs site, loads the viewer page, renders, switches views, selects nodes); CI runs it on every push.
 - `ACCESSIBILITY.md` — notes on using the viewer without a pointer, and what is not covered yet.
 
 ## What it does
@@ -36,7 +35,7 @@ not on npm: a Pages demo and a single HTML file you can open.
 - **2D list** — every node is also a button in a plain list under the scene; selecting there selects in 3D, and the current selection is marked. The data stays readable where WebGL or a pointer is unavailable.
 - Drag to rotate, Ctrl+wheel or pinch — or the + / − buttons — to zoom, click a node — or focus the canvas and step with ←/→ — to glide the camera to it. Auto-rotate is on by default; plain wheel scrolls the page.
 
-To run it locally, open `proto3d2.html` in a browser — it works from `file://`.
+To run it locally: `cd docs && npm ci && npm run dev`, then open the viewer page. `node smoke.mjs` runs the headless check.
 
 ![BOM view](screenshot-bom.png)
 

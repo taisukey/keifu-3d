@@ -18,8 +18,9 @@ got there — structure changing along the time axis, played back
 layer by layer. It is deliberately not a general 3D viewer and not
 on npm: a Pages demo and a single HTML file you can open.
 
-Current state: living demo and single file (`proto3d2.html`, three.js
-r158 self-hosted). MIT licensed.
+Current state: living demo, a page of the repo's docs site
+(`docs/proto3d2.md`; script in `docs/public/page-js/proto3d2.js`,
+three.js r158 self-hosted). MIT licensed.
 
 ## When to use / when not to
 
@@ -48,9 +49,8 @@ Do not use keifu-3d when:
 There is no package to install. Either:
 
 - Open the live demo: https://taisukey.github.io/keifu-3d/
-- Or take `proto3d2.html` plus `libs/three.min.js` from the
-  repository and open the file in a browser — it works from
-  `file://`, no server needed.
+- Or run the docs site locally: `cd docs && npm ci && npm run dev`,
+  then open the viewer page.
 
 ## The data (minimum shape)
 
