@@ -1,5 +1,6 @@
 ---
 title: "keifu-3d — 系譜データを 3D で眺める"
+prev: false
 ---
 
 <style>

@@ -1,5 +1,6 @@
 ---
 title: "keifu-3d — lineage data in 3D"
+prev: false
 ---
 
 <style>

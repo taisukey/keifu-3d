@@ -1,6 +1,7 @@
 ---
 name: keifu-3d
 description: Show keifu lineage data (parts/BOM, revisions, family or school lineages) in 3D, with time as the Z axis and playback along it, using the keifu-3d viewer — a single HTML file on three.js, no build step, not on npm. Use when the user wants to look at how a lineage or BOM structure changed over time in 3D space, play the days back layer by layer, or inspect one node's bloodline (ancestors and descendants) in 3D.
+next: false
 ---
 
 # keifu-3d
