@@ -67,9 +67,65 @@ for (const rel of bareFiles) {
 // the multi-sidebar object by '/'-segment count and, among keys of
 // equal length, in config order (first prefix match wins), so keys
 // are emitted longest-first within each segment group.
+// The sidebar is the family's book tree (the Rex-docs shape): a Portal
+// link at the very top (the cover), then one chapter per tool in
+// family order — keifu · ohgi · holon · keifu-3d · keifu-tui ·
+// keifu-balloon · chatmap. The Portal link is rendered by the theme's
+// sidebar-nav-before slot (see theme/index.ts), not by an item in
+// this data: a linked item here would enter VitePress's flat prev/next
+// list and surface as a new-tab "next" pager on every page the
+// sidebar does not list. The keifu-3d chapter is expanded and holds this
+// site's own sections and their pages exactly as before, nested one
+// level in; each sibling chapter is collapsed and lists only that
+// tool's principal pages (its guide and headline samples, in the
+// labels its own sidebar uses), at the version in this sidebar's
+// language where one exists.
+// Family links carry target: '_self' on the item itself: VPLink honours
+// an item's own target over its external-link default, so moving
+// between chapters stays in the same tab with no theme override.
+const FAM = 'https://taisukey.github.io'
+const famPage = (text: string, path: string) => ({
+  text,
+  link: FAM + path,
+  target: '_self'
+})
+const famChapter = (
+  text: string,
+  path: string,
+  items: ReturnType<typeof famPage>[]
+) => ({
+  text,
+  link: FAM + path,
+  target: '_self',
+  collapsed: true,
+  items
+})
 const sidebarEn = [
+  famChapter('keifu', '/keifu/', [
+    famPage('Guide', '/keifu/guide.html'),
+    famPage('Grammar', '/keifu/grammar.html'),
+    famPage('Converters', '/keifu/converters.html'),
+    famPage('Performance', '/keifu/performance.en.html'),
+    famPage('Samples', '/keifu/samples.en.html')
+  ]),
+  famChapter('ohgi', '/ohgi/', [
+    famPage('Demo', '/ohgi/demo.en.html'),
+    famPage('Showcase', '/ohgi/sample-showcase.en.html'),
+    famPage('Meeting sample', '/ohgi/sample-meeting.en.html'),
+    famPage('Gauge sample', '/ohgi/sample-gauge.en.html'),
+    famPage('Missing values', '/ohgi/docs/missing.en.html')
+  ]),
+  famChapter('holon', '/holon/', [
+    famPage('Demo', '/holon/demo.en.html'),
+    famPage('Photo demo', '/holon/demo-photo.en.html'),
+    famPage('Meeting sample', '/holon/sample-meeting.en.html'),
+    famPage('Fridge sample', '/holon/sample-fridge.en.html'),
+    famPage('CSV format', '/holon/docs/csv-format.html'),
+    famPage('Measured, not promised', '/holon/docs/measured.html')
+  ]),
   {
     text: 'keifu-3d',
+    collapsed: false,
     items: [
       { text: 'Entrance', link: '/index.en' },
       { text: 'Viewer', link: '/proto3d2.en' },
@@ -79,11 +135,68 @@ const sidebarEn = [
       { text: 'Contributing', link: '/CONTRIBUTING' },
       { text: 'SKILL', link: '/skills/keifu-3d/SKILL' }
     ]
-  }
+  },
+  famChapter('keifu-tui', '/keifu-tui/', [
+    famPage('Camp-gear sample', '/keifu-tui/sample-camp-gear.en.html'),
+    famPage('Meeting-ledger sample', '/keifu-tui/sample-meeting.en.html'),
+    famPage('Missing quantities', '/keifu-tui/docs/missing.html'),
+    famPage('Architecture spec', '/keifu-tui/docs/architecture-spec.html'),
+    famPage('Measured', '/keifu-tui/docs/measured.html')
+  ]),
+  famChapter('keifu-balloon', '/keifu-balloon/index.en.html', [
+    famPage(
+      'Sample: morning standup',
+      '/keifu-balloon/sample-standup.en.html'
+    ),
+    famPage(
+      'Sample: family video call',
+      '/keifu-balloon/sample-family.en.html'
+    ),
+    famPage('Playground', '/keifu-balloon/playground.en.html'),
+    famPage(
+      'Playback from audio',
+      '/keifu-balloon/whisper-proto/balloon.en.html'
+    ),
+    famPage('Embed — the embed player', '/keifu-balloon/EMBED.en.html'),
+    famPage('Skin specification', '/keifu-balloon/SKIN.en.html')
+  ]),
+  famChapter('chatmap', '/chatmap/', [
+    famPage('Examples', '/chatmap/examples/'),
+    famPage('Chat map (English)', '/chatmap/examples/chat-en.html'),
+    famPage('Parts list (English)', '/chatmap/examples/bom-en.html'),
+    famPage(
+      'Cross-meeting search (English)',
+      '/chatmap/sample-meeting-search.en.html'
+    ),
+    famPage('Quote drawer (English)', '/chatmap/sample-quote-drawer.en.html')
+  ])
 ]
 const sidebarJa = [
+  famChapter('keifu', '/keifu/index.ja.html', [
+    famPage('ガイド', '/keifu/guide.ja.html'),
+    famPage('文法', '/keifu/grammar.ja.html'),
+    famPage('変換', '/keifu/converters.ja.html'),
+    famPage('性能', '/keifu/performance.html'),
+    famPage('見本', '/keifu/samples.html')
+  ]),
+  famChapter('ohgi', '/ohgi/README.ja.html', [
+    famPage('デモ（日本語）', '/ohgi/demo.html'),
+    famPage('見本帳', '/ohgi/sample-showcase.html'),
+    famPage('会議の見本', '/ohgi/sample-meeting.html'),
+    famPage('計器の見本', '/ohgi/sample-gauge.html'),
+    famPage('欠けの文法', '/ohgi/docs/missing.html')
+  ]),
+  famChapter('holon', '/holon/README.ja.html', [
+    famPage('デモ', '/holon/demo.html'),
+    famPage('写真デモ', '/holon/demo-photo.html'),
+    famPage('会議の見本', '/holon/sample-meeting.html'),
+    famPage('冷蔵庫の見本', '/holon/sample-fridge.html'),
+    famPage('CSV形式', '/holon/docs/csv-format.ja.html'),
+    famPage('実測の記録', '/holon/docs/measured.ja.html')
+  ]),
   {
     text: 'keifu-3d',
+    collapsed: false,
     items: [
       { text: '入口', link: '/' },
       { text: 'ビューア', link: '/proto3d2' },
@@ -93,7 +206,29 @@ const sidebarJa = [
       { text: '協力', link: '/CONTRIBUTING.ja' },
       { text: 'SKILL', link: '/skills/keifu-3d/SKILL.ja' }
     ]
-  }
+  },
+  famChapter('keifu-tui', '/keifu-tui/README.ja.html', [
+    famPage('キャンプ道具の見本', '/keifu-tui/sample-camp-gear.html'),
+    famPage('会議台帳の見本', '/keifu-tui/sample-meeting.html'),
+    famPage('欠けの個数', '/keifu-tui/docs/missing.ja.html'),
+    famPage('設計仕様', '/keifu-tui/docs/architecture-spec.ja.html'),
+    famPage('実測', '/keifu-tui/docs/measured.ja.html')
+  ]),
+  famChapter('keifu-balloon', '/keifu-balloon/', [
+    famPage('見本：朝のスタンドアップ', '/keifu-balloon/sample-standup.html'),
+    famPage('見本：家族のビデオ通話', '/keifu-balloon/sample-family.html'),
+    famPage('プレイグラウンド', '/keifu-balloon/playground.html'),
+    famPage('音声からの再生', '/keifu-balloon/whisper-proto/balloon.html'),
+    famPage('埋め込み版の案内', '/keifu-balloon/EMBED.html'),
+    famPage('スキン仕様', '/keifu-balloon/SKIN.html')
+  ]),
+  famChapter('chatmap', '/chatmap/index-ja.html', [
+    famPage('作例一覧', '/chatmap/examples/index-ja.html'),
+    famPage('チャット地図（日本語）', '/chatmap/examples/chat-ja.html'),
+    famPage('部品表（日本語）', '/chatmap/examples/bom-ja.html'),
+    famPage('発話の横断検索', '/chatmap/sample-meeting-search.html'),
+    famPage('引用ドロワー', '/chatmap/sample-quote-drawer.html')
+  ])
 ]
 
 const sidebarByKey: Record<string, typeof sidebarEn> = {}
@@ -180,7 +315,7 @@ export default defineConfig({
     langMap,
     sourceMap: {},
     nav: [
-      { text: 'Home', link: 'https://taisukey.github.io/' },
+      { text: 'Home', link: 'https://taisukey.github.io/', target: '_self' },
       {
         text: 'Viewer',
         link: '/proto3d2'
