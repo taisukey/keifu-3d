@@ -64,3 +64,5 @@
 ## ライセンス
 
 MIT（`LICENSE` 参照）。three.js は作者らによる MIT ライセンス。
+
+保守は [Studio Tico](https://studiotico.com/) が行っています。

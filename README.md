@@ -65,3 +65,5 @@ One grammar, a renderer for each role:
 ## License
 
 MIT (see `LICENSE`). three.js is MIT-licensed by its authors.
+
+Maintained by [Studio Tico](https://studiotico.com/).
